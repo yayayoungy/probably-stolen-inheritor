@@ -1,0 +1,28 @@
+# 继承者 — 简体中文
+perk_name,继承者
+perk_desc,你继承了一些东西，这不是来自于大自然的馈赠，而是你自己的努力。
+item_pouch_name,继承者包
+item_pouch_desc,一只特别的腰包，和普通腰包一样只有3×3格。放什么东西取决于你。不要小看它哦。
+tooltip_pouch_rule,储物类（背包、储藏区、暗格等）禁止放入此包。
+tooltip_pouch_how,装入物品并保存进度后，以[继承者]的特征开始新游戏。它会带着里面的物品一起过去。
+config_auto_grant_label,自动发放继承者包
+config_auto_grant_tooltip,默认开启。开启后，打开没有继承者包且还没有继承过的存档（旧档或新档）会自动发一只空的继承者包。关闭后，进入任何存档都不会再自动发放继承者包；[继承者]特征的继承不受影响。要手动补发请点下方的「再领一次包」。
+settings_button_reissue,再领一次包
+settings_button_reissue_tip,当前存档里没有继承者包时（例如已删除或被回收），点一下补发一只；已有继承者包时不会重复发放。
+settings_status_no_run,进入一个存档后，才能补发继承者包。
+settings_status_has_pouch,当前存档已有一只继承者包，不会重复发放。
+settings_status_no_pouch,当前存档没有继承者包。点「再领一次包」补发一只。
+settings_reissue_granted,已补发一只继承者包。保存进度后生效。
+settings_reissue_already,当前存档已有一只继承者包，未重复发放。
+settings_reissue_no_run,还没有进入存档，无法补发继承者包。
+settings_reissue_busy,正在处理，请稍后再试。
+settings_reissue_failed,补发失败：物品栏可能已满。腾出空间后再试。
+config_turbulence_label,时空乱流模式
+config_turbulence_tooltip,新开局继承者包内的物品会按所有阵营的综合声望随机减少。但至少会保留一件。
+turbulence_note_name,时空乱流告知单
+turbulence_note_desc,你遭遇了时空乱流，发生了一些意外。时空管理局深表遗憾。
+turbulence_note_flavor,可能是敷衍。
+inherit_note_title,时空管理局便签
+inherit_note_has_pack,我们发现你已经有一个包了。
+inherit_note_has_pack_sign,——by 时空管理局
+inherit_note_nothing,似乎什么都没有发生。

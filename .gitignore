@@ -1,0 +1,17 @@
+# 本地私有 / 大型 / 第三方内容（不随仓库上传）
+backup/
+ref/
+tools/ui/
+probably-stolen-modding.zip
+
+# 编译产物
+**/bin/
+**/obj/
+.vs/
+
+# 临时文件
+*.user
+*.suo
+*.log
+Thumbs.db
+desktop.ini

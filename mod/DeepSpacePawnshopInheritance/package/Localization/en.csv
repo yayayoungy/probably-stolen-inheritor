@@ -1,0 +1,28 @@
+# Inheritor — English
+perk_name,Inheritor
+perk_desc,"You inherited a few things. This is not a gift from nature — it is your own hard work."
+item_pouch_name,Inheritor's Pack
+item_pouch_desc,"A special fanny pack, just 3×3 cells like a regular one. What to put inside is up to you. Don't underestimate it."
+tooltip_pouch_rule,"Storage items (backpacks, storage bays, hidden compartments, etc.) cannot be put inside this pack."
+tooltip_pouch_how,"Put items in and save your progress. A new game started with the [Inheritor] perk inherits the pack with everything inside."
+config_auto_grant_label,Automatically grant the Inheritor's Pack
+config_auto_grant_tooltip,"Default: on. When opening a save that has no Inheritor's Pack yet (an old save or a save that has not inherited), one empty pack is granted automatically. Turn it off to stop all automatic grants; inheritance through the [Inheritor] perk still works. Use the button below to grant a replacement manually."
+settings_button_reissue,Get Another Pack
+settings_button_reissue_tip,"If this save has no Inheritor's Pack (deleted or recycled), click once to grant a new one. If a pack already exists, no extra pack is granted."
+settings_status_no_run,Load a save before requesting a replacement pack.
+settings_status_has_pouch,This save already has an Inheritor's Pack; no extra pack will be granted.
+settings_status_no_pouch,This save has no Inheritor's Pack. Click Get Another Pack to claim one.
+settings_reissue_granted,A replacement Inheritor's Pack was granted. Save your progress to keep it.
+settings_reissue_already,This save already has an Inheritor's Pack; no extra pack was granted.
+settings_reissue_no_run,No save is loaded, so no pack can be granted.
+settings_reissue_busy,Already busy - try again in a moment.
+settings_reissue_failed,Could not grant the pack: the inventories may be full. Free some space and try again.
+config_turbulence_label,Spacetime Turbulence Mode
+config_turbulence_tooltip,"In a new game, items inside the inherited Inheritor's Pack are randomly reduced based on the average reputation of all factions. However, at least one item will always be kept."
+turbulence_note_name,Spacetime Turbulence Notice
+turbulence_note_desc,"You encountered spacetime turbulence and some accidents happened. The Spacetime Administration expresses its deep regret."
+turbulence_note_flavor,Probably perfunctory.
+inherit_note_title,Spacetime Administration Note
+inherit_note_has_pack,We noticed you already have a pack.
+inherit_note_has_pack_sign,— by the Spacetime Administration
+inherit_note_nothing,It seems nothing happened.
