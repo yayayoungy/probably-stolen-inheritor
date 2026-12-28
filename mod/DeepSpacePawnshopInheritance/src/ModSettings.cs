@@ -46,7 +46,7 @@ namespace DeepSpacePawnshopInheritance
                     false,
                     "继承者包",
                     delegate { return Loc("config_turbulence_label", "时空乱流模式"); },
-                    delegate { return Loc("config_turbulence_tooltip", "新开局继承者包内的物品会按所有阵营的综合声望随机减少。但至少会保留一件。"); });
+                    delegate { return Loc("config_turbulence_tooltip", "新开局继承者包内的物品也许会丢失。但至少会保留一件。"); });
             }
             catch (Exception ex)
             {

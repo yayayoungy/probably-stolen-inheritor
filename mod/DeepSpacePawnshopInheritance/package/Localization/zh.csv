@@ -18,11 +18,11 @@ settings_reissue_no_run,还没有进入存档，无法补发继承者包。
 settings_reissue_busy,正在处理，请稍后再试。
 settings_reissue_failed,补发失败：物品栏可能已满。腾出空间后再试。
 config_turbulence_label,时空乱流模式
-config_turbulence_tooltip,新开局继承者包内的物品会按所有阵营的综合声望随机减少。但至少会保留一件。
+config_turbulence_tooltip,新开局继承者包内的物品也许会丢失。但至少会保留一件。
 turbulence_note_name,时空乱流告知单
 turbulence_note_desc,你遭遇了时空乱流，发生了一些意外。时空管理局深表遗憾。
 turbulence_note_flavor,可能是敷衍。
 inherit_note_title,时空管理局便签
-inherit_note_has_pack,我们发现你已经有一个包了。
-inherit_note_has_pack_sign,——by 时空管理局
-inherit_note_nothing,似乎什么都没有发生。
+inherit_note_has_pack,请注意查收。
+inherit_note_has_pack_sign,——by时空管理局
+inherit_note_nothing,404！时空错误。无法与上一个时空链接。请不要保存！

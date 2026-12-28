@@ -1,6 +1,6 @@
 # Inheritor (Deep Space Pawnshop: Inheritor's Pack)
 
-> Mod list display name: **Inheritor**; the item it grants: **Inheritor's Pack**.
+> Mod list display name: **Inheritor** (fixed bilingual name, Chinese and English); the item it grants: **Inheritor's Pack**.
 
 For **Probably Stolen 1.0.2.x** (built and tested against 1.0.2.2). Declares no capabilities; the mod scanner reports zero findings. Current version **1.1.0**.
 
@@ -33,7 +33,7 @@ The mod's settings window in the game's Mods menu contains three controls:
    - If the current save **already has** a pack (on you, in another bag, in a storage bay, in the trash waiting to be recycled, or in the hidden stash), the button refuses and only reports that a pack already exists. Repeated clicks never add more packs.
    - The button works regardless of the auto-grant toggle. The replacement becomes the run's carrier and marks the inheritance resolved so a later perk/API inheritance cannot add a second pack.
 3. **Spacetime Turbulence Mode** (toggle, **off by default**, advanced mode, costs no perk points):
-   - Tooltip: In a new game, items inside the inherited Inheritor's Pack are randomly reduced based on the average reputation of all factions. However, at least one item will always be kept.
+   - Tooltip: Items in the Inheritor's Pack in a new game may be lost. At least one will always be kept.
    - Only a **new game** with the Inheritor perk inheriting a previous save's pack is affected. The loss ratio comes from the equal-weight average of all faction reputations at the previous save's time (vanilla + factions added by other mods; average +200 = about 20%, 0 = about 40%, -200 = about 60%, linear; target lost units rounded down). Stacks lose units one at a time with equal probability, and at least one item unit always remains.
    - Compatibility hook: every save automatically captures all factions in `PlayerStore.storeReputations` (including mod-added ones); custom reputation sources can call `InheritancePouchApi.RegisterTurbulenceReputationProvider(id, Func<int>)` (no registration needed if the faction is already in storeReputations).
    - If anything is actually lost, one native sticky note (`postit`) is granted: **Spacetime Turbulence Notice**, with the text "You encountered spacetime turbulence and some accidents happened. The Spacetime Administration expresses its deep regret." and flavor "Probably perfunctory."
@@ -70,7 +70,7 @@ Every time the game saves, the mod snapshots this run's carrier pack (and its le
 2. **Any mod that simply adds `deepspace_pawnshop_inheritance.inherited_pouch` to `PlayerStore.Instance.startingPerks`**: the inheritance is resolved automatically before the next save, on waking up, when the shutter opens, or on any load.
 3. **Calling the public API** (`DeepSpacePawnshopInheritance.InheritancePouchApi`): `IsPerkActive`, `HasInherited`, `HasPendingInheritance`, `GrantPerk`, `DeliverInheritance`, `GrantPerkAndInherit`, `DescribeStatus`. Without a hard reference, look up the exposed `Func<bool>` delegates with `ModHelper.Lookup<Func<bool>>("deepspace_pawnshop_inheritance", key)` using keys `is_perk_active`, `has_inherited`, `has_pending_inheritance`, `grant_perk`, `deliver_inheritance`, `grant_perk_and_inherit` (and `describe_status` as `Func<string>`).
 
-If the run already owns its own pack when the perk is added, no second pack is created: if the existing pack is empty, the previous save's pack contents are moved unchanged into it; if it is not empty, the contents go to the front counter, then carried inventory, then the trash, with a note "We noticed you already have a pack. — by the Spacetime Administration". With nothing to inherit (no pack / no saved pack / empty pack), only the perk is added and a note "It seems nothing happened." is given. Inheritance resolves only once per run; a pack granted through **Get Another Pack** marks the inheritance resolved so no second pack can be added later.
+If the run already owns its own pack when the perk is added, no second pack is created: if the existing pack is empty, the previous save's pack contents are moved unchanged into it; if it is not empty, the contents go to the front counter, then carried inventory, then the trash, with a note "Please check and receive it. — by the Spacetime Administration". With nothing to inherit (no pack / no saved pack / empty pack), only the perk is added and a note "404! Spacetime Error. Unable to connect to the previous spacetime. Please do not save!" is given. Inheritance resolves only once per run; a pack granted through **Get Another Pack** marks the inheritance resolved so no second pack can be added later.
 
 **Important notes about the Mind Reprogrammer:**
 

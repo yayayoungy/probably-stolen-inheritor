@@ -4,6 +4,9 @@ ref/
 tools/ui/
 probably-stolen-modding.zip
 
+# 本地待做事项（不随仓库上传）
+TODO*.md
+
 # 编译产物
 **/bin/
 **/obj/

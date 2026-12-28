@@ -18,11 +18,11 @@ settings_reissue_no_run,No save is loaded, so no pack can be granted.
 settings_reissue_busy,Already busy - try again in a moment.
 settings_reissue_failed,Could not grant the pack: the inventories may be full. Free some space and try again.
 config_turbulence_label,Spacetime Turbulence Mode
-config_turbulence_tooltip,"In a new game, items inside the inherited Inheritor's Pack are randomly reduced based on the average reputation of all factions. However, at least one item will always be kept."
+config_turbulence_tooltip,"Items in the Inheritor's Pack in a new game may be lost. At least one will always be kept."
 turbulence_note_name,Spacetime Turbulence Notice
 turbulence_note_desc,"You encountered spacetime turbulence and some accidents happened. The Spacetime Administration expresses its deep regret."
 turbulence_note_flavor,Probably perfunctory.
 inherit_note_title,Spacetime Administration Note
-inherit_note_has_pack,We noticed you already have a pack.
+inherit_note_has_pack,Please check and receive it.
 inherit_note_has_pack_sign,— by the Spacetime Administration
-inherit_note_nothing,It seems nothing happened.
+inherit_note_nothing,404! Spacetime Error. Unable to connect to the previous spacetime. Please do not save!

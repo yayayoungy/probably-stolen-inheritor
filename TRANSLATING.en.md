@@ -46,12 +46,12 @@ To add a language, copy `en.csv` (or `zh.csv`), rename it to the matching locale
 | `turbulence_note_desc` | Body text of the Spacetime Turbulence Notice |
 | `turbulence_note_flavor` | Gray italic flavor line at the bottom of the notice ("Probably perfunctory.") |
 | `inherit_note_title` | Title of the Spacetime Administration Note (already-has-pack / nothing-happened notes) |
-| `inherit_note_has_pack` | Already-has-pack note text: "We noticed you already have a pack." |
+| `inherit_note_has_pack` | Already-has-pack note text: "Please check and receive it." |
 | `inherit_note_has_pack_sign` | Already-has-pack note signature: "— by the Spacetime Administration" |
-| `inherit_note_nothing` | Nothing-happened note text: "It seems nothing happened." |
+| `inherit_note_nothing` | Nothing-happened note text: "404! Spacetime Error. Unable to connect to the previous spacetime. Please do not save!" |
 
 **Notes:**
 
-- The display name "继承者" in `manifest.xml`, the settings section header "继承者包", and a few code fallback strings are fixed text and **do not** change with CSV files; translating the CSV changes only the in-game text for the 27 keys above.
+- The mod display name in `manifest.xml` (fixed bilingual Chinese/English text), the settings section header "继承者包", and a few code fallback strings are fixed text and **do not** change with CSV files; translating the CSV changes only the in-game text for the 27 keys above.
 - To test a translation: put the new CSV in `Mods\DeepSpacePawnshopInheritance\Localization\`, switch the game to that language and restart, then check the new-game perk page, the Inheritor's Pack tooltip, the mod settings window (toggles/button/status texts) and the Spacetime Turbulence Notice for missing glyphs, truncation or overflowing button text.
 - To submit a translation or report missing/misplaced text, send the CSV together with the matching game locale code.
