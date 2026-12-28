@@ -2,7 +2,7 @@
 <Manifest>
   <ID>ds_inheritance_probe</ID>
   <Name>继承腰包测试探针 (TEST ONLY)</Name>
-  <Author>terry</Author>
+  <Author>YYXYY</Author>
   <ModVersion>1.0.0</ModVersion>
   <Description>TEST-ONLY helper for the Inheritance Fanny Pack mod: simulates another mod granting the Inheritor perk to an ongoing save, either through the exposed Lookup service (arm.txt = api) or by directly adding the perk id to startingPerks (arm.txt = direct). Not part of the release; delete this folder after testing.</Description>
   <GameVersions>
