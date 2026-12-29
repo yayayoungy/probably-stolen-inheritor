@@ -64,7 +64,7 @@ E:\opencode\tools\dotnet\dotnet.exe .\tools\scanharness\bin\Release\net8.0\scanh
     .\mod\DeepSpacePawnshopInheritance\bin\Release\netstandard2.1\DeepSpacePawnshopInheritance.dll
 ```
 
-> 装好新构建后：如果「改装件」里本Mod的开发者模式是关的，游戏会要求「审核并启用」一次（或在详情里打开「开发者模式」让同文件夹的后续重编译自动受信任）。当前发布构建是 v1.2.0（DLL 65024 字节，SHA-256 `3A4B1FB6…`）；扫描器 `Refused=False / 171 方法 / 0 发现`（注意：发布时游戏仍开着，需退出游戏后再跑一次 `install.ps1` 把 v1.2.0 的 DLL/manifest 覆盖进游戏 Mods 目录）。
+> 装好新构建后：如果「改装件」里本Mod的开发者模式是关的，游戏会要求「审核并启用」一次（或在详情里打开「开发者模式」让同文件夹的后续重编译自动受信任）。当前已安装到游戏 `Mods\DeepSpacePawnshopInheritance\` 的是 v1.2.0（manifest 1.2.0、DLL 65024 字节，SHA-256 `3A4B1FB6…`）；扫描器 `Refused=False / 171 方法 / 0 发现`。
 
 ## 关键设计速记
 
