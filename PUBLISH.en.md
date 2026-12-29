@@ -2,7 +2,10 @@
 
 Game version: **Probably Stolen 1.0.2.x** (currently 1.0.2.2)  
 Mod version: **1.1.0**  
-Declares no special capabilities; passes the official mod scanner with zero findings.
+Declares no special capabilities; passes the official mod scanner with zero findings.  
+This mod was made with AI assistance.
+
+This mod started as a spontaneous project made for myself; I found it fun, so I expanded it and shared it.
 
 ---
 
@@ -266,7 +269,7 @@ Yes. The toggle only controls automatic empty-pack grants, not normal inheritanc
 
 Old saves and ongoing saves both work, with different results:
 
-- Old / ongoing save **without** the **Inheritor** perk: if automatic granting is on, it gets one empty Inheritor's Pack but does not inherit contents from the previous save; to let an ongoing save inherit, add the **Inheritor** perk via the Mind Reprogrammer / another mod / the API (see Q8).
+- Old / ongoing save **without** the **Inheritor** perk: if automatic granting is on, it gets one empty Inheritor's Pack but does not inherit contents from the previous save; you can add the **Inheritor** perk via the Mind Reprogrammer / another mod / the API to inherit — once per run, and removing/re-adding the perk will not trigger it again (see Q8, Q19).
 - New game: without the perk you only get an empty pack; with **Inheritor** selected you inherit the previous save's pack and contents.
 
 ### Q37: I got a pack in save A, filled it, then started a new game with the Inheritor perk as save B; after entering B I deleted save B. If I start another new game C with the Inheritor perk, will it still inherit the pack from save A?
@@ -438,4 +441,6 @@ This mod supports adding other languages through CSV files. The full guide (file
 
 ---
 
-*Thanks for using Inheritor.*
+The mod's source code and in-game testing information are publicly available on GitHub: https://github.com/yayayoungy/probably-stolen-inheritor
+
+*Thank you for using the Inheritor mod. If you run into any problems, feel free to leave a comment on the Steam Workshop page or open an issue on GitHub.*
