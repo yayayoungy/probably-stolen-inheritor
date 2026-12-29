@@ -1,7 +1,8 @@
 # Inheritor (Deep Space Pawnshop: Inheritor's Pack)
 
 Game version: **Probably Stolen 1.0.2.x** (currently 1.0.2.2)  
-Mod version: **1.1.0**  
+Mod version: **1.2.0**  
+Steam Workshop page: https://steamcommunity.com/sharedfiles/filedetails/?id=3865524584  
 Declares no special capabilities; passes the official mod scanner with zero findings.  
 This mod was made with AI assistance.
 
@@ -396,6 +397,16 @@ Pa's own panel also says: this is only an automatic fallback to vanilla so mod f
 `%USERPROFILE%\AppData\LocalLow\Questing Goose Studio\Probably Stolen\Player.log`  
 This mod is listed as **Inheritor**; its log lines start with `[继承者]:`; the item it grants is the **Inheritor's Pack**.
 
+### Q52: If I already have a non-empty Inheritor's Pack during inheritance, where does the overflow go when space runs out?
+
+**Fallback order: back counter desk → main inventory (24×10) → trash → outside front counter (behind the roller shutter).**
+
+- When the run already has a non-empty Inheritor's Pack, the inherited items from the overflow are packed into a Christmas gift box; the gift box and the "Please check and receive it. — by the Spacetime Administration" note are placed on the **back counter desk** first (the grey counter surface above the main inventory grid).
+- If the back counter desk cannot fit, the **gift box itself (with all its contents)** is placed whole in the order **main inventory (24×10) → trash → outside front counter**, so a full back counter or main inventory never splits the gift box apart; even a gift box placed on the outside front counter stays intact and can be double-clicked to open.
+- Double-clicking the gift box removes the box and drops the original inherited items (keeping their state) onto the counter surface where the box was; if that surface cannot fit an item, that item falls back in the order **main inventory → trash → outside front counter**.
+- The outside front counter itself is a fixed 18×4 grid; the game's "pages" only exist in the customer negotiation/stock-ahead UI as temporary pages that are cleared when the customer changes or you leave, so they cannot be used as long-term storage.
+- If the back counter, main inventory, trash and outside front counter are **all full**, the gift box (or an individual loose item/note) is never discarded: it is kept in this mod's ModData queue instead. It is retried automatically on load, before saving, when waking up for a new day, and when the shutter opens; as soon as space exists it is placed at the first available spot in the order back counter → main inventory → trash → outside front counter. The log records `queued ... deferred gift box` / `Placed deferred wrapped inheritance gift`.
+
 ---
 
 ## 3. For mod authors: integration API
@@ -437,7 +448,7 @@ Without a hard DLL reference: `ModHelper.Lookup<Action<string, Func<int>>>("deep
 
 ### For translators: adding other languages (CSV localization)
 
-This mod supports adding other languages through CSV files. The full guide (file naming rules, CSV format, the 27 keys and their purpose, notes and testing steps) is kept as a separate document: [`TRANSLATING.en.md`](TRANSLATING.en.md) (replace this with the corresponding link when publishing to Steam Workshop or a web page).
+This mod supports adding other languages through CSV files. The full guide (file naming rules, CSV format, the 27 keys and their purpose, notes and testing steps) is kept as a separate document: [`TRANSLATING.en.md`](TRANSLATING.en.md) (GitHub: https://github.com/yayayoungy/probably-stolen-inheritor/blob/main/TRANSLATING.en.md).
 
 ---
 

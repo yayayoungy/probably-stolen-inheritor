@@ -1,6 +1,6 @@
 # Inheritor: CSV localization guide for translators
 
-> This is a companion document to `PUBLISH.en.md`; when publishing to Steam Workshop or a web page, you can replace the pointer in PUBLISH with a link to this page.
+> This is a companion document to `PUBLISH.en.md` (GitHub: https://github.com/yayayoungy/probably-stolen-inheritor/blob/main/TRANSLATING.en.md).
 
 This mod's in-game text uses the game's official CSV localization mechanism for mods. The files live in the `Localization/` folder:
 

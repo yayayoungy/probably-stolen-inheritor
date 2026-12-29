@@ -1,6 +1,6 @@
 # 继承者：给翻译者的CSV本地化说明
 
-> 本文是`PUBLISH.zh-CN.md`的配套说明文档；发布到创意工坊或网页时，可把PUBLISH里的指引改成指向本页的链接。
+> 本文是`PUBLISH.zh-CN.md`的配套说明文档（GitHub：https://github.com/yayayoungy/probably-stolen-inheritor/blob/main/TRANSLATING.zh-CN.md）。
 
 本Mod的游戏内文字走游戏官方给Mod准备的CSV本地化机制，文件在`Localization/`目录下：
 

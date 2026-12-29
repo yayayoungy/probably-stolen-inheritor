@@ -1,12 +1,15 @@
 # 「深空当铺：继承者包」实机测试清单
 
-游戏版本：Probably Stolen **1.0.2.2**；Mod版本：**1.1.0**；测试环境：你本机（同时启用48个Mod，其中47个创意工坊+本Mod）。
+游戏版本：Probably Stolen **1.0.2.2**；Mod版本：**1.2.0**；测试环境：你本机（同时启用48个Mod，其中47个创意工坊+本Mod）。  
+Steam 创意工坊：**已发布并公开**（物品 ID `3865524584`）https://steamcommunity.com/sharedfiles/filedetails/?id=3865524584
 
-> 当前待测的是**v1.1.0**：优先看**第7节（时空乱流模式T1–T6）**；第6节（N1–N5）是1.0.3/1.0.4的测试记录。下面第1–5节是1.0.0/1.0.1时期的历史记录，其中“继承腰包”旧名、旧T3/T9规则已被v1.0.3/v1.0.4取代（现在包内只禁储物类；包本身可放进别的背包/储藏区；设置里有自动发放开关和「再领一次包」按钮）。
+> 当前版本是**v1.2.0**（2026-12-29 晚间测试收尾）：第7节是1.1.0时空乱流复测单，第8节记录 19:00–21:15 的实机结果与尚未测试项（条件暂不具备）；第6节（N1–N5）是1.0.3/1.0.4的复测单。下面第1–5节是1.0.0/1.0.1时期的历史记录，其中“继承腰包”旧名、旧T3/T9规则已被v1.0.3/v1.0.4取代（现在包内只禁储物类；包本身可放进别的背包/储藏区；设置里有自动发放开关和「再领一次包」按钮）。
 
 ---
 
 ## 0. 当前环境状态（我已经处理好的部分）
+
+> **最新状态（2026-12-29 21:26）**：本Mod **v1.2.0 已更新到 Steam 创意工坊同一物品并公开**（物品 ID `3865524584`，物品页 https://steamcommunity.com/sharedfiles/filedetails/?id=3865524584 ；API 复核 `result=1`、`visibility=0`、`file_size=757375` 字节、`time_updated=2026-12-29 21:26:36`）。DLL 65024 字节（SHA-256 `3A4B1FB6…`）；扫描器 `Refused=False / 171 方法 / 0 发现`、6个Harmony补丁类、能力空。本节余下几条是 1.0.1 时期的环境记录（当时批准的构建指纹 `afdda9a0…`、扫描94个方法、Harmony 2个方法；下面的日志查看方式与 Pa 面板提示仍适用）。
 
 - **Mod已安装并启用**：`C:\Program Files (x86)\Steam\steamapps\common\Probably Stolen\Mods\DeepSpacePawnshopInheritance\`
   包含`manifest.xml`、`DeepSpacePawnshopInheritance.dll`（最终构建）、`Localization/{zh,en}.csv`、`Textures/Items/pouch_perk_icon.png`、`preview.png`、`README*.md`。
@@ -284,9 +287,9 @@ bool ok2 = grant != null && grant();
 
 ---
 
-## 6. 1.0.3 / 1.0.4复测单（当前版本v1.0.4，待实机测试）
+## 6. 1.0.3 / 1.0.4复测单（历史版本复测单，按需复验；当前发布版本为 v1.1.0）
 
-> v1.0.4已构建安装到`Mods\DeepSpacePawnshopInheritance\`（`manifest.xml`版本1.0.4），扫描器自检`Refused=False / 能力空 / 118 方法 / 0 发现`。重启游戏后生效（开发者模式已开，不需要重新批准；启动日志应出现`Harmony: 6 method(s) patched`，Mod版本1.0.4）。
+> v1.0.4已构建安装到`Mods\DeepSpacePawnshopInheritance\`（`manifest.xml`版本1.0.4），扫描器自检`Refused=False / 能力空 / 118 方法 / 0 发现`。之后已升级到 v1.1.0 并发布创意工坊；本节的N1–N5是1.0.3/1.0.4规则，在v1.1.0中仍适用。
 
 ### N1名称与提示框
 - 新游戏特征页应显示「**继承者**」+原描述+ `-2 特性点数`。
@@ -366,3 +369,35 @@ bool ok2 = grant != null && grant();
 2. **B档已有非空包**：A档包里的东西依次落到柜台/随身栏，满了则进垃圾箱；仍不多出包，并给同样的便签；日志`spilled_to_store`。
 3. **A档没有包/没保存过/包是空的**：B档（无论原来有没有包）不会多出包/东西；给便签「时空管理局便签」：“404！时空错误。无法与上一个时空链接。请不要保存！”；日志`Notice note granted (nothing-happened, postit)`。
 4. 保存后开新档C选「继承者」：继承的都是B档原来那只包（carrier不变），不会凭空多出包。
+
+---
+
+## 8. 2026-12-29 晚间实机测试结果记录（含礼盒/兜底新改动）
+
+> 本节记录 19:00–21:15 对本地新增改动（已有包非空时把溢出内容打包成圣诞礼盒、后柜台/外面柜台兜底、四处全满待投放队列、超科技储藏区放行）的实测结果。
+
+### 已实测通过 ✅
+- **T1** 乱流默认关闭：正常继承 6 件，无 `Turbulence:` 行。
+- **T2** 乱流开启：槽22 6件 → `avgRep=0, lossRatio=40%, targetLost=2, lostUnits=2, seed=0x0BBEFF66E3F24AD8, lost=[salve x1, hydroreed_seed x1]`；告知单文案目检正确。跨重启重新保存槽19 再新开局，两次均为 `seed=0x2A6C9F65EA828A65, loss=[hydroreed_seed x1]`（固定种子通过）。
+- **T3** 1 个物品单位：`Turbulence: nothing lost (totalUnits=1, targetLost=0, seed=0xDC9908675E2754EB)`，无告知单。（空包新开局分支未单独测。）
+- **T4 部分**：`avgRep=0 → 40%`（6→丢2、4→丢1、1→丢0）；`avgRep=197 → lossRatio=20.3%`（6→丢1），取整与 197 实测通过。
+- **T5**（`turbulence_mode=true` 下）：进行中旧档用心智重编仪补特征多次继承，无 `Turbulence:` 行；已有包时点「再领一次包」无 `Turbulence:` 行；无包档点「再领一次包」补发空包（uid=62，快照 0 件）无 `Turbulence:` 行、无告知单。
+- **测试收尾**：用户确认“现在就测试收尾了”；以上已通过项作为 v1.2.0 的实测记录，未具备条件的项留待以后。
+- **T6** 告知单正常显示；日志无 `Turbulence roll failed` / `Could not give/place the turbulence notice note`。
+- **T8 场景1（已有空包合并）**：`merged_into_existing, sourceSlot=19, carrierUid=69435, existingUid=69435, movedItems=2`，便签 uid=93576。
+- **T8 场景2（已有非空包溢出）**：
+  - 旧散件逻辑曾实测 `spilled_to_store, spilledItems=6`，便签 uid=91171；
+  - 新礼盒逻辑：后柜台放得下时 `Packaged N ... placed: back counter`，礼盒+便签落灰色后柜台台面；后柜台满时退到主仓库（`placed: main inventory`）；后柜台+主仓库+垃圾桶全满时礼盒完整落外面柜台（`placed: outside front counter`，uid=91185，便签 uid=91186）；
+  - 双击礼盒：`Opened wrapped inheritance gift (uid=...): placed N of N`；保存→重载后 `Restored custom open handler for 1 wrapped inheritance gift box(es)` 且仍能正常打开；
+  - 超科技储藏区（`hypertech_bay`）可放入继承者包（修复：允许宿主后代网格）。
+- **其他**：多语言不再处理（用户决定）。
+
+### 尚未测试（当前测试条件不具备，先记下）
+1. **T4 负边界与取整边界**：平均声望 -200 → 60% 丢失比例未测（需能把全部阵营声望调到接近 -200 的档/手段）；3/5 件取整边界未专门测。
+2. **T7 其他 Mod 新增阵营兼容**：需启用会新增阵营声望（进 `PlayerStore.storeReputations`）的 Mod，或注册 `RegisterTurbulenceReputationProvider` 的 Mod；验证 `reps=[...]` 含新阵营且改声望后种子/丢失结果变化。当前环境没有这类 Mod。
+3. **T8 场景3（来源无包/没保存/空包）**：预期给 404 便签（`Nothing-happened`，`Notice note granted (nothing-happened, postit)`）；需构造一个“没有包/未保存/空包”的上一个档且避免其他有包快照抢占“最近保存”。
+4. **四处全满 → 待投放队列**：需要同时塞满后柜台 + 主仓库 + 垃圾桶 + 外面柜台，触发 `Could not place the wrapped inheritance gift box ... queued N item stack(s) in a deferred gift box`，再腾出空位验证读档/保存前/醒来/卷帘门打开时 `Placed deferred wrapped inheritance gift (uid=..., ...)`。
+5. **拆盒单件放不下的 `pending_loose_items` 兜底**：需要礼盒已在外柜台且打开时外面柜台放不下某件物品，之后腾空验证 `Placed deferred inheritance item ...`。
+6. **礼盒落到垃圾桶的分支**：后柜台/主仓库满但垃圾桶有空时礼盒进垃圾桶（`placed: trash`）未实际触发。
+7. **空包新开局乱流分支**：T3 的空包等价分支未单独测。
+8. **设置窗口构建早期 NRE**：`Player.log` 偶发 `Could not build the reissue button: System.NullReferenceException ... PlayerStore..ctor`（其他 Mod 的 TreeNodeRender 补丁导致），按钮之后仍能正常构建/使用；可后续加保护。

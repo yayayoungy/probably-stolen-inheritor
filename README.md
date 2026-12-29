@@ -2,10 +2,12 @@
 
 Probably Stolen 1.0.2.x的Mod：模组名为「**继承者**」（列表里固定显示中英双语名称），它发放的物品是「**继承者包**」。用一个**2点特征点**的新游戏特征「继承者」，把上一个档里一只指定的3×3小包「继承者包」（连同里面的东西）带进新档。包内只禁储物类（背包、储藏区、暗格等），其他东西按原版尺寸能放就放；包本身可以放进别的背包或储藏区。
 
+- **Steam 创意工坊（已发布，公开）**：[继承者 Inheritor · 物品 ID 3865524584](https://steamcommunity.com/sharedfiles/filedetails/?id=3865524584)（`visibility=0`）
+- **GitHub 仓库**：https://github.com/yayayoungy/probably-stolen-inheritor
 - 玩家向说明：[`mod/DeepSpacePawnshopInheritance/package/README.zh-CN.md`](mod/DeepSpacePawnshopInheritance/package/README.zh-CN.md)（英文版`README.md`）
 - **模组说明+常见问题**：[`PUBLISH.zh-CN.md`](PUBLISH.zh-CN.md) / [`PUBLISH.en.md`](PUBLISH.en.md)
 - **CSV本地化/翻译说明（独立文档）**：[`TRANSLATING.zh-CN.md`](TRANSLATING.zh-CN.md) / [`TRANSLATING.en.md`](TRANSLATING.en.md)
-- **项目总结（含多语言未完成清单）**：[`PROJECT_SUMMARY.zh-CN.md`](PROJECT_SUMMARY.zh-CN.md)
+- **项目总结（含多语言现状说明，已决定不再补语言）**：[`PROJECT_SUMMARY.zh-CN.md`](PROJECT_SUMMARY.zh-CN.md)
 - **实机测试清单**：[`TESTING.zh-CN.md`](TESTING.zh-CN.md)
 
 ## 工作区结构
@@ -44,6 +46,13 @@ ps-deepspace-pawnshop/
 
 > **GitHub仓库说明**：公开仓库不包含`ref/`（反编译的游戏源码）、`backup/`（本地存档备份）、`tools/ui/`（截图/鼠键脚本产物）、`probably-stolen-modding.zip`以及任何`bin/`、`obj/`编译产物；这些已写入`.gitignore`并在本地保留，不随Git上传。
 
+发布/上传目录在工作区外：`E:\opencode\ps-deepspace-pawnshop-release\`
+- `DeepSpacePawnshopInheritance-v1.2.0.zip`：发布包（731397 字节）
+- `DeepSpacePawnshopInheritance\`：发布包解压目录
+- `workshop\`：`workshop.vdf`（`publishedfileid=3865524584`、`visibility=0`、标题/中英说明/changenote）、`upload_workshop.ps1`、`upload_workshop_public.bat` / `upload_workshop_hidden.bat`、`上传说明.txt`、以及上传内容`workshop\DeepSpacePawnshopInheritance\`
+
+后续更新创意工坊同一条目：改代码/版本/说明 → 更新游戏 Mods 目录与 release 里的内容 → `install.ps1` + 扫描器自检 → 改`workshop.vdf`的`changenote` → 执行`upload_workshop_public.bat`或`C:\steamcmd\steamcmd.exe +login <Steam账号> +workshop_build_item "E:\opencode\ps-deepspace-pawnshop-release\workshop\workshop.vdf" +quit`。**不要把`publishedfileid`改回0**（会新建物品）。
+
 ## 重新构建/安装
 
 ```powershell
@@ -55,7 +64,7 @@ E:\opencode\tools\dotnet\dotnet.exe .\tools\scanharness\bin\Release\net8.0\scanh
     .\mod\DeepSpacePawnshopInheritance\bin\Release\netstandard2.1\DeepSpacePawnshopInheritance.dll
 ```
 
-> 装好新构建后：如果「改装件」里本Mod的开发者模式是关的，游戏会要求「审核并启用」一次（或在详情里打开「开发者模式」让同文件夹的后续重编译自动受信任）。当前安装的最终构建（游戏指纹`afdda9a0…`）已重新批准，`trust=Match`。
+> 装好新构建后：如果「改装件」里本Mod的开发者模式是关的，游戏会要求「审核并启用」一次（或在详情里打开「开发者模式」让同文件夹的后续重编译自动受信任）。当前发布构建是 v1.2.0（DLL 65024 字节，SHA-256 `3A4B1FB6…`）；扫描器 `Refused=False / 171 方法 / 0 发现`（注意：发布时游戏仍开着，需退出游戏后再跑一次 `install.ps1` 把 v1.2.0 的 DLL/manifest 覆盖进游戏 Mods 目录）。
 
 ## 关键设计速记
 
@@ -68,8 +77,10 @@ E:\opencode\tools\dotnet\dotnet.exe .\tools\scanharness\bin\Release\net8.0\scanh
 - **解码**：`SaveManager.DecodeNodes` →逐项执行游戏读档时的后置加载步骤→重分配`uniqueId` →反序列化`ItemFeature`并把`parentItemUniqueId`重映射挂回物品→ `ModHelper.MoveItemToInventory`。
 - **能力为空**：没有`System.IO`、没有带路径/双字符串的ES3调用（`ES3.Serialize/Deserialize`是纯内存调用，字符串参数个数为0，不在扫描器的files规则里）；官方扫描器实测`Refused=False / Capabilities 空 / Findings 0`。
 
-## 当前状态（2026-12-28，v1.1.0已构建安装待实机复测）
+## 当前状态（2026-12-29 21:26，v1.2.0 已构建并更新到 Steam 创意工坊（公开））
 
+- **已发布 Steam 创意工坊**：物品 ID `3865524584`，标题「继承者 Inheritor」，`visibility=0`（公开），物品页 https://steamcommunity.com/sharedfiles/filedetails/?id=3865524584 。2026-12-29 21:26 复核：Steam Web API 返回`result=1`、`file_size=757375`字节、`time_updated=2026-12-29 21:26:36`，说明已更新到 v1.2.0（含圣诞礼盒/超科技储藏区条目）。发布文件在`E:\opencode\ps-deepspace-pawnshop-release\`（`workshop\workshop.vdf`已写入`publishedfileid=3865524584`、`visibility=0`；`DeepSpacePawnshopInheritance-v1.2.0.zip` 731397 字节）。
+- **v1.2.0新增**：已有非空继承者包时，溢出的继承物品打包进**圣诞礼盒**（`gift`，内容以编码快照存 ModData `wrapped_gift_<uid>`，读档后自动重挂双击回调），礼盒与便签优先放**后柜台台面**，放不下按 **主仓库 → 垃圾桶 → 外面柜台** 整体放下；双击礼盒盒子消失、原物品掉到礼盒所在台面；四处全满时礼盒/单件进待投放队列（`pending_wrapped_gifts` / `pending_loose_items`），读档/保存前/醒来/卷帘门打开时自动补放，不丢弃。溢出兜底顺序改为 主仓库→垃圾桶→外面柜台。继承者包可放进**超科技储藏区**（`hypertech_bay`）等带标签页的储藏区。扫描器 `171方法 / 0发现`。
 - **v1.1.0新增**：继承者包自身价格改为**0**（防止反复「再领一次包→卖掉」刷钱；旧档/旧快照读档解码时也会归零；包内物品仍按自身价值计算）。Mod设置新增「时空乱流模式」开关（默认关闭，不消耗特征点）。仅在新开局选「继承者」继承时触发：按上一个档保存时的所有阵营声望（含其他Mod新增阵营）等权平均线性决定丢失比例（平均+200约20%，0约40%，-200约60%，向下取整），固定种子（含全部阵营id+声望、不含保存时间），包内直接堆叠等概率逐件减量，至少保留1个物品单位；真的丢东西会额外给原生便签「时空乱流告知单」（正文按用户指定，flavor「可能是敷衍。」）。快照新增`runID`/`runNumber`/`lowerLevelRep`字段，旧快照默认按0声望处理。扫描器153方法/ 0发现。
 
 - **v1.0.3 / v1.0.4变更**：
@@ -79,7 +90,7 @@ E:\opencode\tools\dotnet\dotnet.exe .\tools\scanharness\bin\Release\net8.0\scanh
   4. 新增`ModConfig`开关「自动发放继承者包」（默认开，关闭后不自动发包）；
   5. 新增设置窗口按钮「再领一次包」（`ModSettings.AddReissueControl`，由`ModConfigWindow.Open`后置注入），保证当前存档最多补发一只。
 - **v1.0.4构建自检**：安装到游戏`Mods\DeepSpacePawnshopInheritance\`；扫描器`Refused=False / 能力空 / 118 方法 / 0 发现`；6个Harmony补丁类。
-- **待用户实机复测**：见`TESTING.zh-CN.md`第6节（名称/提示、方案A放行与拦截、包放进背包/储藏区、开关关闭不发包、删除/回收后点「再领一次包」只补一只、连点不重复）。
+- **实机测试收尾（2026-12-29 晚间）**：已通过 T1、T2（固定种子+告知单文案）、T3 单件、T4 的 0/197 边界、T5 三条路径、T6、T8 场景1/2、超科技储藏区放包、礼盒落点与读档后打开；尚未测试项（当前条件不具备）记在 `TESTING.zh-CN.md` 第 8 节末尾：T4 -200/取整边界、T7 其他Mod阵营/provider、T8 场景3 404、四处全满待投放队列、`pending_loose_items`、礼盒落垃圾桶、空包新开局乱流、设置窗口早期偶发NRE。
 
 ### 历史状态（v1.0.1，2026-12-27）
 

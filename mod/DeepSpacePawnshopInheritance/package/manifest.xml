@@ -3,7 +3,7 @@
   <ID>deepspace_pawnshop_inheritance</ID>
   <Name>继承者 Inheritor</Name>
   <Author>YYXYY</Author>
-  <ModVersion>1.1.0</ModVersion>
+  <ModVersion>1.2.0</ModVersion>
   <Description>从上一个存档继承一只指定的 3×3 小包到新存档。包里不能放储物类物品（背包、储藏区、暗格等），其他东西只要尺寸放得下都能放。新开局选择[继承者]特征，才可以继承上局的包。每局游戏中只能获得一次。Inherit a designated 3x3 pack (and its contents) from your previous save into a new game. Storage items (backpacks, storage bays, hidden compartments, etc.) cannot be put inside the pack; anything else that fits can be stored. In a new game, choose the [Inheritor] perk to inherit the previous save's pack. It can be obtained only once per run.</Description>
   <GameVersions>
     <Version>1.0.2</Version>

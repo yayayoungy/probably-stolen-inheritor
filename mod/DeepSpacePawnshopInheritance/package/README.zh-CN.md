@@ -2,7 +2,7 @@
 
 > 模组列表显示名：**继承者**（固定中英双语名称）；发放的物品：**继承者包**（Inheritor's Pack）。
 
-适用于**Probably Stolen 1.0.2.x**（当前游戏版本1.0.2.2）。不声明任何能力，扫描器零发现。当前版本**1.1.0**。
+适用于**Probably Stolen 1.0.2.x**（当前游戏版本1.0.2.2）。不声明任何能力，扫描器零发现。当前版本**1.2.0**。
 
 ## 这个Mod做什么
 
@@ -94,7 +94,7 @@ InheritancePouchApi.DescribeStatus();        // 诊断字符串
 
 不硬引用DLL时，用`ModHelper.Lookup<Func<bool>>`取本Mod暴露的服务（模组ID `deepspace_pawnshop_inheritance`）：`is_perk_active`、`has_inherited`、`has_pending_inheritance`、`grant_perk`、`deliver_inheritance`、`grant_perk_and_inherit`（以及`describe_status`为`Func<string>`）。
 
-说明：如果补特征时这一局**已经有自己的继承者包**，不会再生成第二只包——原包为空时把上一个档包里的东西原样搬进这只空包；原包不为空时把上一个档包里的东西依次放到柜台、随身栏，满了按游戏规则处理，并给一张“请注意查收。 ——by时空管理局”的便签。上一个档没有包/没保存/包为空时只补特征并给“404！时空错误。无法与上一个时空链接。请不要保存！”便签；同一局里继承只结算一次。用「再领一次包」手动补发的包会把继承标记为已结算，因此之后不会再多出一只。
+说明：如果补特征时这一局**已经有自己的继承者包**，不会再生成第二只包——原包为空时把上一个档包里的东西原样搬进这只空包；原包不为空时把上一个档包里的东西打包进一个圣诞礼盒，礼盒和“请注意查收。 ——by时空管理局”便签优先放到后柜台里的台面上；后柜台放不下时，完整的礼盒按 主仓库（24×10）→ 垃圾箱 → 外面柜台（卷帘门外）的顺序放下。双击礼盒后盒子消失，里面的原物品掉在礼盒所在台面上；某件物品放不下时按 主仓库 → 垃圾箱 → 外面柜台 的顺序兜底。外面柜台只是固定 18×4 格（交易界面的翻页是临时页，不能长期存放）；若所有这些位置全满，礼盒/物品会暂存在 Mod 的 ModData 队列里，不会丢弃，之后自动重试补放。上一个档没有包/没保存/包为空时只补特征并给“404！时空错误。无法与上一个时空链接。请不要保存！”便签；同一局里继承只结算一次。用「再领一次包」手动补发的包会把继承标记为已结算，因此之后不会再多出一只。
 
 **关于心智重编程器的重要提醒：**
 
@@ -106,7 +106,8 @@ InheritancePouchApi.DescribeStatus();        // 诊断字符串
 - **包内规则（1.0.3）**：内部网格的`mayInventoryAddItemFunc`换成专用规则（只接受已拥有且非储物类物品），再加`MayHaveValidInventorySlot`后置+ `UncheckedAccept`前置两个极轻Harmony闸门（腰包网格带运行时标签`DS_INHERITANCE_POUCH_GRID_TAG`快速返回）；读档解码期间放行。快照/解码时同样剔除储物类节点。
 - **包本身可放进别处（1.0.3）**：`MayHaveValidInventorySlot`前置只针对继承者包、且只对“其他背包/腰包主网格、储藏区/走私仓/暗格”返回允许，其余容器继续走原版规则。
 - **设置与补发（1.0.4）**：`ModConfig`定义`auto_grant`（默认true）；后置修补`ModConfigWindow.Open`，只给本Mod的设置窗口追加「再领一次包」按钮与状态文字。补发逻辑在`InheritanceManager.ReissuePouch`，补发前会在整个商店（含随身/雇佣兵/垃圾箱待回收区/暗格）查找是否已有继承者包，有就拒绝。
-- **已有包时的继承（1.1.0）**：`DeliverInheritance`在`alreadyHasPouch`时不再追加第二只包：`GetPackInventory`判断原包是否为空，空则`MergeIntoEmptyPack`用`Expel` + `UncheckedAccept`原样搬入（保留3×3摆放），非空则`SpillPackItems`依次`MoveItemToFrontCounter` → `MoveItemToInventory` → `MoveItemToTrash`溢出；无东西可继承时给“404！时空错误。无法与上一个时空链接。请不要保存！”便签，已有包时给“请注意查收。 ——by时空管理局”便签（均为原生`postit`，新增4个本地化键）。
+- **已有包时的继承（1.1.0 / 1.2.0）**：`DeliverInheritance`在`alreadyHasPouch`时不再追加第二只包：`GetPackInventory`判断原包是否为空，空则`MergeIntoEmptyPack`用`Expel` + `UncheckedAccept`原样搬入（保留3×3摆放）；非空则`SpillPackItems`把溢出内容打包进圣诞礼盒（`gift`，内容以编码快照存在ModData `wrapped_gift_<uid>`，双击自定义回调拆出原物品）。礼盒和便签优先放后柜台台面（`MoveItemToBackCounter`），放不下按 主仓库（`MoveItemToInventory`，24×10）→ 垃圾箱（`MoveItemToTrash`）→ 外面柜台（`MoveItemToFrontCounter`）整个放下；四处全满时礼盒/单件物品进入 `pending_wrapped_gifts` / `pending_loose_items` 待投放队列，在读档/保存前/醒来/开门时自动重试补放。读档时`OnGameLoadedLate`为带 `DS_INHERITANCE_WRAPPED_GIFT_TAG` 的礼盒重挂双击回调。无东西可继承时给“404！时空错误。无法与上一个时空链接。请不要保存！”便签，已有包时给“请注意查收。 ——by时空管理局”便签（均为原生`postit`）。
+- **其他（1.2.0）**：继承者包可放进超科技储藏区（`hypertech_bay`）等带标签页的储藏区（放行检查改为允许宿主任意后代网格，原版会拒绝`BACKPACK_TAG`）；溢出兜底顺序改为 主仓库 → 垃圾箱 → 外面柜台。
 - **时空乱流（1.1.0）**：`Turbulence.cs`在`SaveManager.DecodeNodes`之前修改快照节点堆叠数量并剔除减到0的堆叠节点；`SlotSnapshot`新增`runID` / `runNumber`、`factionReps`动态列表（`factionId` + `reputation`，保存时采集`PlayerStore.storeReputations`全部阵营+已注册provider，按factionId排序）和旧的8个固定字段作兼容回退；丢失比例由全部阵营声望的等权平均计算（+200=20%、0=40%、-200=60%，向下取整，至少留1件）；种子包含全部阵营id+声望（v3前缀）。仅`newGame=true`的`DeliverInheritance`生效；成功放包后若真的丢了东西，`ModHelper.SpawnItem("postit")`生成告知单。
 - **首次保存空引用修复/词条不重复**：编码前确保`PlayerStore.savedItemFeatureList`存在；解码后先清掉工厂重建的词条再挂回快照里的权威词条列表。
 - **不改存档槽文件**：只通过`ModHelper`的模组数据与文件辅助方法读写自己的数据；快照损坏时自动回退备份。
@@ -122,4 +123,5 @@ InheritancePouchApi.DescribeStatus();        // 诊断字符串
 - **1.0.0 / 1.0.1**：游戏1.0.2.2 + 47个创意工坊Mod，特征显示、「继承者」改名与描述、2点消耗、容量拒绝、保存/继承、词条不翻倍、无特征不继承、进行中存档用心智重编程器/其他Mod / API补特征后继承等全部通过（详见工作区`TESTING.zh-CN.md`）。
 - **1.0.2**：仅性能减负（网格闸门3 → 2、网格标签快速返回），行为不变。
 - **1.0.3 / 1.0.4**：已构建、扫描器自检`Refused=False / 能力空 / 0 发现`；规则、按钮、开关与补给流程已按用户实测记录在`TESTING.zh-CN.md`第6节。
-- **1.1.0**：新增「时空乱流模式」（默认关闭）、旧快照兼容的全阵营声望/稳定种子字段、原生便签「时空乱流告知单」；扫描器153方法/ 0发现；待用户实机验证（见`TESTING.zh-CN.md`第7节）。
+- **1.1.0**：新增「时空乱流模式」（默认关闭）、旧快照兼容的全阵营声望/稳定种子字段、原生便签「时空乱流告知单」；扫描器153方法/ 0发现；核心项已实机验证（见`TESTING.zh-CN.md`第8节）。
+- **1.2.0**：已有非空包溢出改为打包进圣诞礼盒（放后柜台→主仓库→垃圾箱→外面柜台；双击打开掉回台面；四处全满进待投放队列稍后补放）；溢出兜底顺序改为主仓库→垃圾箱→外面柜台；继承者包可放进超科技储藏区；扫描器171方法/ 0发现；主要路径已实机验证，少数条件不具备的项见`TESTING.zh-CN.md`第8节末尾。

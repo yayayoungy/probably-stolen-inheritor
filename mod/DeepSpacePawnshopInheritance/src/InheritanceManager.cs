@@ -1,6 +1,18 @@
 using System;
 using System.Collections.Generic;
+using System.Text;
 using UnityEngine;
+
+namespace DeepSpacePawnshopInheritance
+{
+    /// <summary>One item stack packed inside a wrapped inheritance gift box.</summary>
+    internal sealed class WrappedGiftEntry
+    {
+        public string saveStateJson;
+        public string featuresBase64;
+        public int featureCount;
+    }
+}
 
 namespace DeepSpacePawnshopInheritance
 {
@@ -25,12 +37,16 @@ namespace DeepSpacePawnshopInheritance
         public const string PouchItemId = ModId + ".pouch";
         public const string PouchTag = "DS_INHERITANCE_POUCH_TAG";
         public const string PouchGridTag = "DS_INHERITANCE_POUCH_GRID_TAG";
+        public const string WrappedGiftTag = "DS_INHERITANCE_WRAPPED_GIFT_TAG";
+        public const string WrappedGiftPayloadTag = "DS_INHERITANCE_WRAPPED_GIFT_PAYLOAD_STRING";
 
         // Keys in the per-run mod data (PlayerStore.modData, saved inside the slot).
         internal const string KeyGranted = "granted";                 // a pouch was already handed out in this run
         internal const string KeyInherited = "inherited";             // the inheritance was already resolved in this run
         internal const string KeyCarrierUid = "carrier_uid";          // uniqueId of the pouch that is carried forward
         internal const string KeyInheritedFromSlot = "inherited_from_slot";
+        private const string KeyPendingGifts = "pending_wrapped_gifts"; // queued intact gift payloads when every store inventory is full
+        private const string KeyPendingLooseItems = "pending_loose_items"; // queued loose item entries when every store inventory is full
 
         private const int PouchWidth = 3;
         private const int PouchHeight = 3;
@@ -191,11 +207,14 @@ namespace DeepSpacePawnshopInheritance
                 return false;
             }
             GameItem owner = inventory.GetParentItem();
-            if (owner == null || IsOurPouch(owner))
+            if (owner == null || IsOurPouch(owner) || owner.contentWindow == null)
             {
                 return false;
             }
-            if (owner.contentWindow == null || !ReferenceEquals(owner.contentWindow.child, inventory))
+            // Storage bays with expansion tabs (for example hypertech_bay) keep their grids inside a
+            // machinery panel/tab wrapper, so accepting any grid that descends from the allowed owner
+            // is required in addition to the direct contentWindow.child case.
+            if (!GraphUtils.FindParentEquals(inventory, owner))
             {
                 return false;
             }
@@ -435,6 +454,8 @@ namespace DeepSpacePawnshopInheritance
                 // Older saves stored the pack with value 50; zero it on load so it cannot be sold
                 // for money and then requested again.
                 NormalizePouchValues();
+                EnsureWrappedGiftHandlers();
+                RetryPendingDeliveries("save loaded");
                 if (IsPerkActive() && !HasInherited())
                 {
                     // The perk is on this run (picked at new game or added later by other means) but the
@@ -465,6 +486,7 @@ namespace DeepSpacePawnshopInheritance
                 {
                     EnsureAutoGrant(reason);
                 }
+                RetryPendingDeliveries(reason);
             }
             catch (Exception ex)
             {
@@ -483,6 +505,7 @@ namespace DeepSpacePawnshopInheritance
                 }
 
                 NormalizePouchValues();
+                RetryPendingDeliveries("before save");
 
                 // Catch-all: if the perk became active since the last check (added by another mod or by
                 // hand), resolve the inheritance now so it is part of this very save.
@@ -935,12 +958,17 @@ namespace DeepSpacePawnshopInheritance
             return moved;
         }
 
-        /// <summary>Spills every direct item from the decoded pouch to the store: front counter, then carried inventory, then trash.</summary>
+        /// <summary>
+        /// Spills every direct item from the decoded pouch into the store. The items are first detached and
+        /// packed into a Christmas gift box placed on the inner counter desk (back counter, A); double-clicking
+        /// the gift opens it and drops the original items onto that grid. Overflow falls back to the main
+        /// inventory (24x10), then the trash, then the outside front counter.
+        /// </summary>
         private static int SpillPackItems(GameItem decodedPouch)
         {
             GameInventory sourceInventory = GetPackInventory(decodedPouch);
             List<GameItem> items = CopyDirectItems(sourceInventory);
-            int placed = 0;
+            List<GameItem> loose = new List<GameItem>();
             for (int i = 0; i < items.Count; i++)
             {
                 GameItem item = items[i];
@@ -950,7 +978,21 @@ namespace DeepSpacePawnshopInheritance
                     log.Warning("Could not detach item '" + item.identifier + "' from the decoded pouch while spilling.");
                     continue;
                 }
-                if (SpillLooseItem(item))
+                loose.Add(item);
+            }
+            if (loose.Count == 0)
+            {
+                return 0;
+            }
+            int wrapped;
+            if (TryWrapLooseItemsInGift(loose, out wrapped))
+            {
+                return wrapped;
+            }
+            int placed = 0;
+            for (int i = 0; i < loose.Count; i++)
+            {
+                if (SpillLooseItem(loose[i]))
                 {
                     placed++;
                 }
@@ -958,24 +1000,458 @@ namespace DeepSpacePawnshopInheritance
             return placed;
         }
 
-        /// <summary>Places a loose item on the front counter, then in carried inventory, then in the trash.</summary>
-        private static bool SpillLooseItem(GameItem item)
+        /// <summary>
+        /// Encodes the detached loose items into a native Christmas gift box item (with a custom open handler
+        /// that restores the exact original items) and places the box in the main inventory (A). On success the
+        /// original loose GameItems are destroyed; on failure they are left intact for the caller's fallback.
+        /// </summary>
+        private static bool TryWrapLooseItemsInGift(List<GameItem> loose, out int wrappedCount)
+        {
+            wrappedCount = 0;
+            GameItem gift = null;
+            try
+            {
+                // Payload is a simple line-based text (base64 state JSON | features base64 | feature count)
+                // stored in the mod data keyed by the gift's uniqueId. (A long custom string tag would be
+                // routed through SaveSlim's string table and was not reliable across saves.)
+                StringBuilder payloadText = new StringBuilder();
+                for (int i = 0; i < loose.Count; i++)
+                {
+                    string stateJson;
+                    string featuresBase64;
+                    int featureCount;
+                    EncodeLooseItemForGift(loose[i], out stateJson, out featuresBase64, out featureCount);
+                    string stateBase64 = Convert.ToBase64String(Encoding.UTF8.GetBytes(stateJson));
+                    payloadText.Append(stateBase64).Append('|')
+                        .Append(featuresBase64 ?? "").Append('|')
+                        .Append(featureCount).Append('\n');
+                }
+                string payloadBase64 = Convert.ToBase64String(Encoding.UTF8.GetBytes(payloadText.ToString()));
+
+                // Create through the directory so the gift gets the real identifier "gift" (needed so
+                // the game can decode it again after saving/reloading).
+                gift = DirectoryMaster.Item("gift");
+                if (gift == null)
+                {
+                    log.Warning("Could not create a Christmas gift box for the spilled items.");
+                    return false;
+                }
+                ModHelper.SetItemOwnerShip(gift, true);
+                gift.EnableTag(WrappedGiftTag);
+                ModHelper.SetModData(ModId, WrappedGiftKey(gift.uniqueId), payloadBase64);
+                AttachWrappedGiftHandler(gift);
+
+                // Placement fallback chain for the intact gift box:
+                // inner counter desk (back counter) -> main inventory -> trash -> outside front counter.
+                string placement;
+                if (!TryPlaceGiftInOrder(gift, out placement))
+                {
+                    // Nothing is destroyed when every store surface is full: queue the intact gift payload in
+                    // mod data and place it automatically as soon as space frees up.
+                    AppendPending(KeyPendingGifts, payloadBase64);
+                    ModHelper.RemoveModData(ModId, WrappedGiftKey(gift.uniqueId));
+                    try
+                    {
+                        gift.Destroy();
+                    }
+                    catch
+                    {
+                        // Best effort only.
+                    }
+                    gift = null;
+                    for (int i = 0; i < loose.Count; i++)
+                    {
+                        try
+                        {
+                            loose[i].Destroy();
+                        }
+                        catch
+                        {
+                            // Original item is only a temporary decode instance once packed into the gift.
+                        }
+                    }
+                    wrappedCount = loose.Count;
+                    log.Log("Could not place the wrapped inheritance gift box (back counter, main inventory, trash and outside front counter all full); queued "
+                        + loose.Count + " item stack(s) in a deferred gift box and will place it as soon as space is available.");
+                    return true;
+                }
+
+                for (int i = 0; i < loose.Count; i++)
+                {
+                    try
+                    {
+                        loose[i].Destroy();
+                    }
+                    catch
+                    {
+                        // Original item is only a temporary decode instance once packed into the gift.
+                    }
+                }
+                wrappedCount = loose.Count;
+                log.Log("Packaged " + loose.Count + " spilled item stack(s) into a Christmas gift box (uid=" + gift.uniqueId
+                    + ", placed: " + placement + "); double-click it to open.");
+                return true;
+            }
+            catch (Exception ex)
+            {
+                log.Warning("Wrapping spilled items into a Christmas gift box failed (" + ex.Message + "); falling back to the normal spill.");
+                if (gift != null && gift.parentInventory == null)
+                {
+                    ModHelper.RemoveModData(ModId, WrappedGiftKey(gift.uniqueId));
+                    try
+                    {
+                        gift.Destroy();
+                    }
+                    catch
+                    {
+                        // Best effort only.
+                    }
+                }
+                return false;
+            }
+        }
+
+        /// <summary>Encodes one detached loose item and its features into snapshot form for the gift payload.</summary>
+        private static void EncodeLooseItemForGift(GameItem item, out string stateJson, out string featuresBase64, out int featureCount)
+        {
+            List<ItemFeature> features = new List<ItemFeature>();
+            List<GameItem> graph = new List<GameItem> { item };
+            graph.AddRange(GraphUtils.FindAllChildrenType<GameItem>(item));
+            for (int i = 0; i < graph.Count; i++)
+            {
+                GameItem node = graph[i];
+                if (node == null || node.itemFeatures == null)
+                {
+                    continue;
+                }
+                for (int j = 0; j < node.itemFeatures.Count; j++)
+                {
+                    if (node.itemFeatures[j] != null)
+                    {
+                        features.Add(node.itemFeatures[j]);
+                    }
+                }
+            }
+            featureCount = features.Count;
+            featuresBase64 = null;
+            if (featureCount > 0)
+            {
+                byte[] bytes = ES3.Serialize(features);
+                if (bytes != null && bytes.Length > 0)
+                {
+                    featuresBase64 = Convert.ToBase64String(bytes);
+                }
+            }
+
+            // SaveManager.EncodeNodes appends the item's features to PlayerStore.savedItemFeatureList;
+            // keep that list untouched because this runs outside the game's save routine.
+            List<ItemFeature> savedFeatureList = null;
+            int previousFeatureCount = 0;
+            bool touchedFeatureList = false;
+            try
+            {
+                if (PlayerStore.Instance != null)
+                {
+                    savedFeatureList = PlayerStore.Instance.savedItemFeatureList;
+                    if (savedFeatureList == null)
+                    {
+                        savedFeatureList = new List<ItemFeature>();
+                        PlayerStore.Instance.savedItemFeatureList = savedFeatureList;
+                    }
+                    previousFeatureCount = savedFeatureList.Count;
+                    touchedFeatureList = true;
+                }
+                List<SaveItemNode> nodes = SaveManager.EncodeNodes(item);
+                if (nodes == null || nodes.Count == 0)
+                {
+                    throw new InvalidOperationException("SaveManager.EncodeNodes returned no nodes");
+                }
+                stateJson = JsonUtility.ToJson(new SaveState { saveItems = nodes });
+                if (string.IsNullOrEmpty(stateJson) || stateJson.IndexOf("\"saveItems\"", StringComparison.Ordinal) < 0)
+                {
+                    throw new InvalidOperationException("JsonUtility produced an empty wrapped item snapshot");
+                }
+            }
+            finally
+            {
+                if (touchedFeatureList && savedFeatureList != null && savedFeatureList.Count > previousFeatureCount)
+                {
+                    savedFeatureList.RemoveRange(previousFeatureCount, savedFeatureList.Count - previousFeatureCount);
+                }
+            }
+        }
+
+        private static string WrappedGiftKey(int giftUniqueId)
+        {
+            return "wrapped_gift_" + giftUniqueId;
+        }
+
+        /// <summary>Reattaches our custom open handler to a wrapped inheritance gift box (callbacks are not saved).</summary>
+        private static void AttachWrappedGiftHandler(GameItem gift)
+        {
+            if (gift == null)
+            {
+                return;
+            }
+            gift.onActivateSlotItemFunc = delegate(GameItem self, GameInventory inventory, SlotMarker slot)
+            {
+                OpenWrappedGift(self, inventory);
+            };
+        }
+
+        /// <summary>Finds wrapped inheritance gift boxes loaded from a save and restores their custom open handler.</summary>
+        private static void EnsureWrappedGiftHandlers()
+        {
+            try
+            {
+                List<GameItem> items = GetStoreItems();
+                int found = 0;
+                for (int i = 0; i < items.Count; i++)
+                {
+                    GameItem item = items[i];
+                    if (item == null || !item.IsTag(WrappedGiftTag))
+                    {
+                        continue;
+                    }
+                    AttachWrappedGiftHandler(item);
+                    found++;
+                }
+                if (found > 0)
+                {
+                    log.Log("Restored custom open handler for " + found + " wrapped inheritance gift box(es).");
+                }
+            }
+            catch (Exception ex)
+            {
+                log.Warning("Could not restore wrapped inheritance gift handlers: " + ex.Message);
+            }
+        }
+
+        /// <summary>Double-click handler for a wrapped inheritance gift box: removes the box and drops the original items on its grid.</summary>
+        private static void OpenWrappedGift(GameItem gift, GameInventory parentInventory)
+        {
+            if (gift == null)
+            {
+                return;
+            }
+            GameInventory target = gift.parentInventory ?? parentInventory;
+            int giftUid = gift.uniqueId;
+            string payloadKey = WrappedGiftKey(giftUid);
+            List<GameItem> restored = new List<GameItem>();
+            try
+            {
+                string payloadBase64 = ModHelper.GetModData(ModId, payloadKey);
+                if (string.IsNullOrEmpty(payloadBase64))
+                {
+                    log.Warning("Wrapped inheritance gift (uid=" + giftUid + ") has no stored payload; leaving it closed.");
+                    return;
+                }
+                string payloadText = Encoding.UTF8.GetString(Convert.FromBase64String(payloadBase64));
+                string[] lines = payloadText.Split('\n');
+                for (int i = 0; i < lines.Length; i++)
+                {
+                    string line = lines[i].Trim();
+                    if (line.Length == 0)
+                    {
+                        continue;
+                    }
+                    string[] parts = line.Split('|');
+                    if (parts.Length < 3)
+                    {
+                        continue;
+                    }
+                    try
+                    {
+                        WrappedGiftEntry entry = new WrappedGiftEntry
+                        {
+                            saveStateJson = Encoding.UTF8.GetString(Convert.FromBase64String(parts[0])),
+                            featuresBase64 = parts[1].Length > 0 ? parts[1] : null,
+                            featureCount = 0
+                        };
+                        int.TryParse(parts[2], out entry.featureCount);
+                        GameItem item;
+                        if (TryDecodeWrappedGiftEntry(entry, out item) && item != null)
+                        {
+                            restored.Add(item);
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        log.Warning("Could not decode a wrapped inheritance gift item: " + ex.Message);
+                    }
+                }
+                if (restored.Count == 0)
+                {
+                    log.Warning("Wrapped inheritance gift (uid=" + giftUid + ") contained no decodable items; leaving it closed.");
+                    return;
+                }
+
+                ModHelper.RemoveModData(ModId, payloadKey);
+                try
+                {
+                    gift.Destroy();
+                }
+                catch (Exception ex)
+                {
+                    log.Warning("Could not remove the opened inheritance gift box: " + ex.Message);
+                }
+
+                int placed = 0;
+                for (int i = 0; i < restored.Count; i++)
+                {
+                    GameItem item = restored[i];
+                    bool ok = false;
+                    try
+                    {
+                        ModHelper.SetItemOwnerShip(item, true);
+                        if (target != null)
+                        {
+                            GraphUtils.TryAcceptAll(target, item);
+                            if (item.parentInventory != null)
+                            {
+                                ok = true;
+                            }
+                        }
+                        if (!ok)
+                        {
+                            ok = SpillLooseItem(item);
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        log.Warning("Could not place a wrapped inheritance gift item '" + item.identifier + "': " + ex.Message);
+                    }
+                    if (ok)
+                    {
+                        placed++;
+                    }
+                }
+                log.Log("Opened wrapped inheritance gift (uid=" + giftUid + "): placed " + placed + " of " + restored.Count
+                    + " item stack(s).");
+            }
+            catch (Exception ex)
+            {
+                log.Error("Opening the wrapped inheritance gift failed: " + ex);
+            }
+        }
+
+        /// <summary>Decodes one wrapped gift entry back into a fresh live item with its load steps and features.</summary>
+        private static bool TryDecodeWrappedGiftEntry(WrappedGiftEntry entry, out GameItem root)
+        {
+            root = null;
+            if (entry == null || string.IsNullOrEmpty(entry.saveStateJson))
+            {
+                return false;
+            }
+            SaveState state = JsonUtility.FromJson<SaveState>(entry.saveStateJson);
+            if (state == null || state.saveItems == null || state.saveItems.Count == 0)
+            {
+                return false;
+            }
+            state.saveItems = FilterStorageLikeNodes(state.saveItems, log, "wrapped gift");
+            GameItem decoded = SaveManager.DecodeNodes(state.saveItems);
+            if (decoded == null)
+            {
+                return false;
+            }
+            List<GameItem> items = new List<GameItem> { decoded };
+            items.AddRange(GraphUtils.FindAllChildrenType<GameItem>(decoded));
+            for (int i = 0; i < items.Count; i++)
+            {
+                ApplyLoadSteps(items[i]);
+            }
+            Dictionary<int, int> uidMap = new Dictionary<int, int>();
+            Dictionary<int, GameItem> itemsByNewUid = new Dictionary<int, GameItem>();
+            for (int i = 0; i < items.Count; i++)
+            {
+                GameItem item = items[i];
+                int oldUid = item.uniqueId;
+                int newUid = PlayerStore.Instance.GetUniqueID();
+                item.uniqueId = newUid;
+                if (!uidMap.ContainsKey(oldUid))
+                {
+                    uidMap[oldUid] = newUid;
+                }
+                if (!itemsByNewUid.ContainsKey(newUid))
+                {
+                    itemsByNewUid[newUid] = item;
+                }
+            }
+            bool hasRestorableFeatures = !string.IsNullOrEmpty(entry.featuresBase64);
+            if (hasRestorableFeatures || entry.featureCount == 0)
+            {
+                for (int i = 0; i < items.Count; i++)
+                {
+                    if (items[i].itemFeatures != null && items[i].itemFeatures.Count > 0)
+                    {
+                        items[i].itemFeatures.Clear();
+                    }
+                }
+            }
+            if (hasRestorableFeatures)
+            {
+                List<ItemFeature> features = DecodeFeatures(entry.featuresBase64);
+                if (features != null)
+                {
+                    for (int i = 0; i < features.Count; i++)
+                    {
+                        ItemFeature feature = features[i];
+                        if (feature == null)
+                        {
+                            continue;
+                        }
+                        int newOwnerUid;
+                        GameItem owner;
+                        if (uidMap.TryGetValue(feature.parentItemUniqueId, out newOwnerUid)
+                            && itemsByNewUid.TryGetValue(newOwnerUid, out owner))
+                        {
+                            feature.parentItemUniqueId = newOwnerUid;
+                            if (owner.itemFeatures == null)
+                            {
+                                owner.itemFeatures = new List<ItemFeature>();
+                            }
+                            owner.itemFeatures.Add(feature);
+                        }
+                    }
+                }
+            }
+            root = decoded;
+            return true;
+        }
+
+        /// <summary>Tries the four persistent stores in fallback order: back counter, main inventory, trash, outside front counter.</summary>
+        private static bool TryPlaceGiftInOrder(GameItem gift, out string placement)
+        {
+            placement = "back counter";
+            if (gift == null)
+            {
+                return false;
+            }
+            ModHelper.MoveItemToBackCounter(gift);
+            if (gift.parentInventory == null)
+            {
+                placement = "main inventory";
+                ModHelper.MoveItemToInventory(gift);
+            }
+            if (gift.parentInventory == null)
+            {
+                placement = "trash";
+                ModHelper.MoveItemToTrash(gift);
+            }
+            if (gift.parentInventory == null)
+            {
+                placement = "outside front counter";
+                ModHelper.MoveItemToFrontCounter(gift);
+            }
+            return gift.parentInventory != null;
+        }
+
+        /// <summary>Tries to place a loose item in the main inventory (24x10), trash, then outside front counter.</summary>
+        private static bool TryPlaceLooseItemNow(GameItem item)
         {
             if (item == null)
             {
                 return false;
-            }
-            if (item.parentInventory != null)
-            {
-                return true;
-            }
-            try
-            {
-                ModHelper.MoveItemToFrontCounter(item);
-            }
-            catch (Exception ex)
-            {
-                log.Warning("MoveItemToFrontCounter failed for '" + item.identifier + "': " + ex.Message);
             }
             if (item.parentInventory != null)
             {
@@ -1005,7 +1481,40 @@ namespace DeepSpacePawnshopInheritance
             {
                 return true;
             }
-            log.Warning("Could not place item '" + item.identifier + "' on the front counter, in inventory or in the trash; item stays unplaced.");
+            try
+            {
+                ModHelper.MoveItemToFrontCounter(item);
+            }
+            catch (Exception ex)
+            {
+                log.Warning("MoveItemToFrontCounter failed for '" + item.identifier + "': " + ex.Message);
+            }
+            return item.parentInventory != null;
+        }
+
+        /// <summary>
+        /// Places a loose item in the store, or queues it in mod data (never drops it) if every persistent
+        /// store surface is full. Queued items are retried automatically later.
+        /// </summary>
+        private static bool SpillLooseItem(GameItem item)
+        {
+            if (item == null)
+            {
+                return false;
+            }
+            if (item.parentInventory != null)
+            {
+                return true;
+            }
+            if (TryPlaceLooseItemNow(item))
+            {
+                return true;
+            }
+            if (QueuePendingLooseItem(item))
+            {
+                return true;
+            }
+            log.Warning("Could not place item '" + item.identifier + "' in the main inventory, in the trash or on the outside front counter; item stays unplaced.");
             try
             {
                 GraphUtils.DestroyIfUnplaced(item, "inheritance spill");
@@ -1015,6 +1524,207 @@ namespace DeepSpacePawnshopInheritance
                 // Best effort only.
             }
             return item.parentInventory != null;
+        }
+
+        private static void AppendPending(string key, string entry)
+        {
+            string existing = ModHelper.GetModData(ModId, key) ?? "";
+            ModHelper.SetModData(ModId, key, existing.Length > 0 ? existing + ";" + entry : entry);
+        }
+
+        private static bool QueuePendingLooseItem(GameItem item)
+        {
+            try
+            {
+                string stateJson;
+                string featuresBase64;
+                int featureCount;
+                EncodeLooseItemForGift(item, out stateJson, out featuresBase64, out featureCount);
+                string line = Convert.ToBase64String(Encoding.UTF8.GetBytes(stateJson)) + "|"
+                    + (featuresBase64 ?? "") + "|" + featureCount;
+                AppendPending(KeyPendingLooseItems, line);
+                log.Log("Could not place item '" + item.identifier
+                    + "' anywhere in the store; queued it in a deferred list and will place it as soon as space is available.");
+                try
+                {
+                    item.Destroy();
+                }
+                catch
+                {
+                    // Best effort only.
+                }
+                return true;
+            }
+            catch (Exception ex)
+            {
+                log.Warning("Could not queue unplaced item '" + (item != null ? item.identifier : "?") + "': " + ex.Message);
+                return false;
+            }
+        }
+
+        private static void RetryPendingDeliveries(string reason)
+        {
+            RetryPendingGifts(reason);
+            RetryPendingLooseItems(reason);
+        }
+
+        private static void RetryPendingGifts(string reason)
+        {
+            try
+            {
+                string data = ModHelper.GetModData(ModId, KeyPendingGifts);
+                if (string.IsNullOrEmpty(data))
+                {
+                    return;
+                }
+                string[] payloads = data.Split(';');
+                List<string> remaining = new List<string>();
+                for (int i = 0; i < payloads.Length; i++)
+                {
+                    string payload = payloads[i].Trim();
+                    if (payload.Length == 0)
+                    {
+                        continue;
+                    }
+                    GameItem gift = null;
+                    try
+                    {
+                        gift = DirectoryMaster.Item("gift");
+                        if (gift == null)
+                        {
+                            remaining.Add(payload);
+                            continue;
+                        }
+                        ModHelper.SetItemOwnerShip(gift, true);
+                        gift.EnableTag(WrappedGiftTag);
+                        ModHelper.SetModData(ModId, WrappedGiftKey(gift.uniqueId), payload);
+                        AttachWrappedGiftHandler(gift);
+                        string placement;
+                        if (TryPlaceGiftInOrder(gift, out placement))
+                        {
+                            log.Log("Placed deferred wrapped inheritance gift (uid=" + gift.uniqueId + ", " + placement + ") [" + reason + "].");
+                        }
+                        else
+                        {
+                            ModHelper.RemoveModData(ModId, WrappedGiftKey(gift.uniqueId));
+                            try
+                            {
+                                gift.Destroy();
+                            }
+                            catch
+                            {
+                                // Best effort only.
+                            }
+                            remaining.Add(payload);
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        log.Warning("Retrying a deferred inheritance gift failed: " + ex.Message);
+                        remaining.Add(payload);
+                        if (gift != null && gift.parentInventory == null)
+                        {
+                            try
+                            {
+                                gift.Destroy();
+                            }
+                            catch
+                            {
+                                // Best effort only.
+                            }
+                        }
+                    }
+                }
+                if (remaining.Count == 0)
+                {
+                    ModHelper.RemoveModData(ModId, KeyPendingGifts);
+                }
+                else
+                {
+                    ModHelper.SetModData(ModId, KeyPendingGifts, string.Join(";", remaining.ToArray()));
+                }
+            }
+            catch (Exception ex)
+            {
+                log.Warning("Could not retry deferred wrapped gifts: " + ex.Message);
+            }
+        }
+
+        private static void RetryPendingLooseItems(string reason)
+        {
+            try
+            {
+                string data = ModHelper.GetModData(ModId, KeyPendingLooseItems);
+                if (string.IsNullOrEmpty(data))
+                {
+                    return;
+                }
+                string[] lines = data.Split(';');
+                List<string> remaining = new List<string>();
+                for (int i = 0; i < lines.Length; i++)
+                {
+                    string line = lines[i].Trim();
+                    if (line.Length == 0)
+                    {
+                        continue;
+                    }
+                    string[] parts = line.Split('|');
+                    if (parts.Length < 3)
+                    {
+                        continue;
+                    }
+                    try
+                    {
+                        WrappedGiftEntry entry = new WrappedGiftEntry
+                        {
+                            saveStateJson = Encoding.UTF8.GetString(Convert.FromBase64String(parts[0])),
+                            featuresBase64 = parts[1].Length > 0 ? parts[1] : null,
+                            featureCount = 0
+                        };
+                        int.TryParse(parts[2], out entry.featureCount);
+                        GameItem item;
+                        if (!TryDecodeWrappedGiftEntry(entry, out item) || item == null)
+                        {
+                            log.Warning("Could not decode a deferred inheritance item; dropping the broken entry.");
+                            continue;
+                        }
+                        ModHelper.SetItemOwnerShip(item, true);
+                        if (TryPlaceLooseItemNow(item))
+                        {
+                            log.Log("Placed deferred inheritance item '" + item.identifier + "' (" + reason + ").");
+                        }
+                        else
+                        {
+                            try
+                            {
+                                item.Destroy();
+                            }
+                            catch
+                            {
+                                // Best effort only.
+                            }
+                            remaining.Add(line);
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        log.Warning("Retrying a deferred inheritance item failed: " + ex.Message);
+                        remaining.Add(line);
+                    }
+                }
+                if (remaining.Count == 0)
+                {
+                    ModHelper.RemoveModData(ModId, KeyPendingLooseItems);
+                }
+                else
+                {
+                    ModHelper.SetModData(ModId, KeyPendingLooseItems, string.Join(";", remaining.ToArray()));
+                }
+            }
+            catch (Exception ex)
+            {
+                log.Warning("Could not retry deferred inheritance items: " + ex.Message);
+            }
         }
 
         private static bool PlacePouch(GameItem pouch)
@@ -1035,7 +1745,7 @@ namespace DeepSpacePawnshopInheritance
 
         private static void GiveAlreadyHasPackNote()
         {
-            GiveInheritanceNote("inherit_note_title", "inherit_note_has_pack", "inherit_note_has_pack_sign", "already-has-pack");
+            GiveInheritanceNote("inherit_note_title", "inherit_note_has_pack", "inherit_note_has_pack_sign", "already-has-pack", true);
         }
 
         private static void GiveNothingHappenedNote()
@@ -1044,7 +1754,7 @@ namespace DeepSpacePawnshopInheritance
         }
 
         /// <summary>Spawns a native postit note with localized title/description/optional flavor and places it in the store.</summary>
-        private static void GiveInheritanceNote(string titleKey, string descKey, string flavorKey, string context)
+        private static void GiveInheritanceNote(string titleKey, string descKey, string flavorKey, string context, bool preferBackCounter = false)
         {
             try
             {
@@ -1057,7 +1767,20 @@ namespace DeepSpacePawnshopInheritance
                 note.name = ModHelper.GetLocalized(ModId, titleKey);
                 note.shortDescription = ModHelper.GetLocalized(ModId, descKey);
                 note.flavorText = string.IsNullOrEmpty(flavorKey) ? "" : ModHelper.GetLocalized(ModId, flavorKey);
-                if (!PlacePouch(note) && !SpillLooseItem(note))
+                bool placed = false;
+                if (preferBackCounter)
+                {
+                    try
+                    {
+                        ModHelper.MoveItemToBackCounter(note);
+                    }
+                    catch (Exception ex)
+                    {
+                        log.Warning("MoveItemToBackCounter failed for the notice note: " + ex.Message);
+                    }
+                    placed = note.parentInventory != null;
+                }
+                if (!placed && !PlacePouch(note) && !SpillLooseItem(note))
                 {
                     log.Warning("Could not place the notice note for '" + context + "' anywhere in the store.");
                     return;

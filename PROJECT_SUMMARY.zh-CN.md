@@ -2,8 +2,9 @@
 
 > 命名：Mod列表显示名为**「继承者」**（`manifest.xml`的`<Name>继承者 Inheritor</Name>`，固定中英双语），它发放的物品名为**「继承者包」**（Inheritor's Pack）；日志前缀随之变为`[继承者]:`。
 
-> 最后更新：2026-12-28  
-> 当前版本：**v1.1.0**（已构建并安装到游戏，实机测试进行中）  
+> 最后更新：2026-12-29  
+> 当前版本：**v1.2.0**（已构建并安装到游戏，已发布到 Steam 创意工坊并公开；2026-12-29 晚间测试收尾，剩余条件不具备的待测项记在 `TESTING.zh-CN.md` 第 8 节）  
+> Steam 创意工坊：[继承者 Inheritor（物品 ID 3865524584）](https://steamcommunity.com/sharedfiles/filedetails/?id=3865524584)（`visibility=0` 公开）  
 > 适用游戏：Probably Stolen **1.0.2.x**（当前1.0.2.2）
 
 ---
@@ -16,16 +17,22 @@
 
 - Mod源码与构建：`E:\opencode\ps-deepspace-pawnshop\mod\DeepSpacePawnshopInheritance\`
 - 已安装到游戏：`C:\Program Files (x86)\Steam\steamapps\common\Probably Stolen\Mods\DeepSpacePawnshopInheritance\`
-  - `manifest.xml`版本1.1.0、`DeepSpacePawnshopInheritance.dll`（54784字节）
+  - `manifest.xml`版本1.2.0、`DeepSpacePawnshopInheritance.dll`（65024字节，SHA-256 `3A4B1FB6…`）
   - `Localization/{zh,en}.csv`、`Textures/Items/pouch_perk_icon.png`、`preview.png`、`README*.md`
-- 官方扫描器自检（`tools\scanharness`）：`Refused=False`、能力空、`MethodsScanned=153`、`Findings=0 / HardFlags=0 / Pending=0`
+- 官方扫描器自检（`tools\scanharness`）：`Refused=False`、能力空、`MethodsScanned=171`、`Findings=0 / HardFlags=0 / Pending=0`
 - 游戏内日志：`Harmony: 5 method(s) patched`（6个Harmony补丁类，其中两个补丁挂在同一个方法`MayHaveValidInventorySlot`上）
-- **尚未发布创意工坊**（后续需要steamcmd登录/发布流程）
+- **已发布 Steam 创意工坊（公开，2026-12-29 复核）**：
+  - 物品 ID：`3865524584`；标题：`继承者 Inheritor`；`visibility=0`（公开）
+  - 物品页：https://steamcommunity.com/sharedfiles/filedetails/?id=3865524584
+  - Steam Web API `ISteamRemoteStorage/GetPublishedFileDetails` 复核（2026-12-29 21:26 更新 v1.2.0 后）：`result=1`；`time_created=2026-12-29 10:12:07`、`time_updated=2026-12-29 21:26:36`（本地时间）；`file_size=757375` 字节（含新 DLL、manifest 与新说明）；页面显示 v1.2.0 中英文说明与 GitHub 链接
+  - 发布用本地文件：`E:\opencode\ps-deepspace-pawnshop-release\`（`workshop\workshop.vdf` 已写入 `publishedfileid=3865524584` 与 `visibility=0`；`workshop\DeepSpacePawnshopInheritance\` 为上传内容；`DeepSpacePawnshopInheritance-v1.2.0.zip` 731397 字节）
+  - 后续更新同一物品：改 `workshop.vdf` 的 `changenote`（需要时先 bump `manifest.xml` 的 `ModVersion`）后用 `C:\steamcmd\steamcmd.exe +login <Steam账号> +workshop_build_item <workshop.vdf路径> +quit` 上传，或双击 `workshop\upload_workshop_public.bat`；**不要把 `publishedfileid` 改回 0**，否则会新建物品
 - 测试存档（槽11、16–21等）和`ModData\deepspace_pawnshop_inheritance\`测试快照仍在，由用户决定何时清理
+- 本地 GitHub 仓库 `https://github.com/yayayoungy/probably-stolen-inheritor` 已公开（v1.2.0 文档/源码更新见提交记录）
 
 ---
 
-## 2. 当前功能与规则（v1.1.0）
+## 2. 当前功能与规则（v1.2.0）
 
 ### 物品「继承者包」
 - 独立物品ID：`deepspace_pawnshop_inheritance.pouch`；工厂复制原版`fanny_pack`（3×3、可装备、`isCombatBackpack`、`BACKPACK_TAG`/`CONTAINER_TAG`/`IMPORTANT_TAG`/`backpack`/`equippable`、自身标签`DS_INHERITANCE_POUCH_TAG`，网格带运行时标签`DS_INHERITANCE_POUCH_GRID_TAG`）。
@@ -51,7 +58,8 @@
 - 快照：每次保存通过`SaveManager.EncodeNodes(pouch)` + `ItemFeature`列表，ES3→Base64写入`ModData\deepspace_pawnshop_inheritance\inheritance_snapshots.dat`（上一版`.bak.dat`）；按槽记录最近保存时间。新游戏取所有槽最近保存者；进行中存档补特征取除当前槽外最近保存者。
 - 解码：`SaveManager.DecodeNodes` →逐项执行读档后置加载步骤→重分配`uniqueId` →清除工厂重建词条→重映射并挂回快照词条→ `MoveItemToInventory`；快照/解码都会`FilterStorageLikeNodes`。
 - 「上一个档」没有包或无快照：给一只全新的空继承者包（`fresh_empty`）；解码失败也回退空包并warning。
-- 同一局继承只结算一次（`inherited`标记）；已有自己包的存量存档补特征时**不再发第二只包**：原包为空则把上一个档包内容原样搬入（保留3×3摆放/词条）；原包非空则把内容依次放到柜台（`MoveItemToFrontCounter`）→随身栏（`MoveItemToInventory`）→满则垃圾箱（`MoveItemToTrash`），并给原生便签“请注意查收。 ——by时空管理局”；上一个档无包/未保存/空包时给原生便签“404！时空错误。无法与上一个时空链接。请不要保存！”，不追加包（原包仍为carrier）。
+- 同一局继承只结算一次（`inherited`标记）；已有自己包的存量存档补特征时**不再发第二只包**：原包为空则把上一个档包内容原样搬入（保留3×3摆放/词条）；原包非空则把内容打包进原版圣诞礼盒（`gift`，自定义双击打开逻辑，内容以快照形式存于 ModData `wrapped_gift_<uid>`，读档时 `OnGameLoadedLate` 依 `DS_INHERITANCE_WRAPPED_GIFT_TAG` 重挂回调），礼盒与便签优先放到后柜台台面（`MoveItemToBackCounter`）；后柜台放不下时礼盒按 主仓库（`MoveItemToInventory`，24×10）→ 垃圾箱（`MoveItemToTrash`）→ 外面柜台（`MoveItemToFrontCounter`）整体放下，双击后原物品掉到礼盒所在台面，单件放不下按 主仓库→垃圾箱→外面柜台 兜底；四处全满时礼盒/单件进 ModData 待投放队列（`pending_wrapped_gifts` / `pending_loose_items`），在读档/保存前/醒来/卷帘门打开时自动补放，不丢弃。外面柜台本身是固定18×4格（谈判界面的翻页是临时页，不能长期存放）。并给原生便签“请注意查收。 ——by时空管理局”；上一个档无包/未保存/空包时给原生便签“404！时空错误。无法与上一个时空链接。请不要保存！”，不追加包（原包仍为carrier）。
+- 1.2.0：继承者包可放进超科技储藏区（`hypertech_bay`）等带标签页的储藏区（`IsAllowedPouchHome` 改为允许宿主任意后代网格）；溢出兜底顺序改为 主仓库→垃圾箱→外面柜台；礼盒落点与待投放队列见上。
 
 ### 设置（1.0.4，`ModSettings.cs`）
 - `ModConfig.For(ModId).Define("auto_grant", true, "继承者包", …)`：开关「自动发放继承者包/ Automatically grant the Inheritor's Pack」，**默认开启**。
@@ -79,7 +87,8 @@
 - **1.0.2**：性能减负——网格闸门3→2、增加`DS_INHERITANCE_POUCH_GRID_TAG`快速返回、移除`TryFindOneValidInventorySlot`补丁；行为不变。
 - **1.0.3**：物品/Mod更名「继承者包」；包内规则改为方案A（只禁包类+真正储物容器ID，其余按尺寸）；包本身可放进其他背包/储藏区/暗格（新增`PouchMayBeStoredInBagPatch`）；提示框文案更新。
 - **1.0.4**：新增`ModConfig`开关「自动发放继承者包」（默认开）与设置窗口按钮「再领一次包」（`ModSettings.cs` + `ModConfigWindowOpenPatch`，单包查重）；新增`UnityEngine.TextRenderingModule`引用（`TextAnchor`）。
-- **1.1.0**：新增「时空乱流模式」开关（默认关）、`Turbulence.cs`（固定种子/全阵营等权平均声望比例/堆叠减量/至少留1件）、`SlotSnapshot`新字段`runID`/`runNumber`、动态`factionReps`列表（含Mod阵营）及旧8个固定字段兼容回退、原生`postit`告知单（标题「时空乱流告知单」，正文“你遭遇了时空乱流，发生了一些意外。时空管理局深表遗憾。”，flavor“可能是敷衍。”）；英文标题Spacetime Turbulence Notice /正文... Probably perfunctory.。
+- **1.1.0**：新增「时空乱流模式」开关（默认关）、`Turbulence.cs`（固定种子/全阵营等权平均声望比例/堆叠减量/至少留1件）、`SlotSnapshot`新字段`runID`/`runNumber`、动态`factionReps`列表（含Mod阵营）及旧8个固定字段兼容回退、原生`postit`告知单（标题「时空乱流告知单」，正文“你遭遇了时空乱流，发生了一些意外。时空管理局深表遗憾。”，flavor“可能是敷衍。”）；英文标题Spacetime Turbulence Notice /正文... Probably perfunctory.。**2026-12-29 已发布到 Steam 创意工坊（物品 ID 3865524584，公开）。**
+- **1.2.0**：已有非空包溢出改为圣诞礼盒（自定义双击打开，内容存 ModData，读档重挂回调）；礼盒与便签落点 后柜台→主仓库→垃圾桶→外面柜台；四处全满进待投放队列稍后自动补放；溢出兜底顺序改 主仓库→垃圾桶→外面柜台；继承者包可放进超科技储藏区等带标签页储藏区。**2026-12-29 21:26 已更新到 Steam 创意工坊同一物品（file_size=757375，visibility=0）。**
 
 ---
 
@@ -89,9 +98,9 @@
 
 ```
 ├─ README.md                         工作区/开发说明（含结构、构建命令、历史状态）
-├─ TESTING.zh-CN.md                  实机测试清单（第 6 节 N1–N5、第 7 节 T1–T6 为 1.1.0 待测项）
-├─ PUBLISH.zh-CN.md                  发布用完整说明 + FAQ Q1–Q51（中文，可直接贴创意工坊）
-├─ PUBLISH.en.md                     发布用完整说明 + FAQ Q1–Q51（英文）
+├─ TESTING.zh-CN.md                  实机测试清单（第 6 节 N1–N5、第 7 节 T1–T8、第 8 节 2026-12-29 晚间实测结果与待测记录）
+├─ PUBLISH.zh-CN.md                  发布用完整说明 + FAQ Q1–Q52（中文，可直接贴创意工坊）
+├─ PUBLISH.en.md                     发布用完整说明 + FAQ Q1–Q52（英文）
 ├─ TRANSLATING.zh-CN.md              CSV 本地化/翻译说明（中文，PUBLISH 里只留链接指引）
 ├─ TRANSLATING.en.md                 CSV 本地化/翻译说明（英文，PUBLISH 里只留链接指引）
 ├─ PROJECT_SUMMARY.zh-CN.md          本文件（项目总结）
@@ -120,6 +129,22 @@
 └─ backup/localLow_before_test/      测试前 LocalLow 备份（215 MB）
 ```
 
+发布目录`E:\opencode\ps-deepspace-pawnshop-release\`（与工作区平级，不进Git）：
+
+```
+ps-deepspace-pawnshop-release/
+├─ DeepSpacePawnshopInheritance-v1.2.0.zip   发布包（731397 字节；含 DLL、manifest、CSV、图标、preview、README*）
+├─ DeepSpacePawnshopInheritance/             发布包解压目录（与 package/ 内容一致）
+└─ workshop/
+   ├─ workshop.vdf                           publishedfileid=3865524584、visibility=0、appid=4348910、标题/中英说明/changenote
+   ├─ upload_workshop.ps1                    调用 C:\steamcmd\steamcmd.exe 上传（-Public 可把 visibility 改成 0）
+   ├─ upload_workshop_hidden.bat             上传（当前 visibility）
+   ├─ upload_workshop_public.bat             改为公开并上传（先改 visibility=0）
+   ├─ 上传到创意工坊.bat / 改为公开并上传.bat  同上中文名入口
+   ├─ 上传说明.txt                            上传步骤说明
+   └─ DeepSpacePawnshopInheritance/          实际上传内容（manifest、DLL、Localization、Textures、preview.png）
+```
+
 游戏内相关路径：
 - 日志：`C:\Users\terry\AppData\LocalLow\Questing Goose Studio\Probably Stolen\Player.log`（UTF-8）及`GameLog_*.txt`
 - 快照：`C:\Users\terry\AppData\LocalLow\Questing Goose Studio\Probably Stolen\ModData\deepspace_pawnshop_inheritance\inheritance_snapshots.dat`（及`.bak.dat`）
@@ -140,7 +165,19 @@ E:\opencode\tools\dotnet\dotnet.exe E:\opencode\ps-deepspace-pawnshop\tools\scan
 
 # 干完关闭残留构建服务
 E:\opencode\tools\dotnet\dotnet.exe build-server shutdown
+
+# 后续更新创意工坊（同一物品；先确认 workshop.vdf 的 publishedfileid=3865524584、visibility=0、changenote 已更新）
+C:\steamcmd\steamcmd.exe +login <Steam账号> +workshop_build_item 'E:\opencode\ps-deepspace-pawnshop-release\workshop\workshop.vdf' +quit
+
+# 发布结果复核（Steam Web API）
+Invoke-RestMethod -Method Post -Uri 'https://api.steampowered.com/ISteamRemoteStorage/GetPublishedFileDetails/v1/' -Body @{ itemcount = 1; 'publishedfileids[0]' = '3865524584' }
 ```
+
+**发布状态（2026-12-29 21:26 更新 v1.2.0 后复核通过）：**
+- Steam 创意工坊物品 ID `3865524584`，标题「继承者 Inheritor」，`visibility=0`（公开），`result=1`，`file_size=757375` 字节，创建 `2026-12-29 10:12:07`、更新 `2026-12-29 21:26:36`（本地时间），说明已含 v1.2.0 与圣诞礼盒/超科技储藏区条目。
+- 物品页可公开访问：https://steamcommunity.com/sharedfiles/filedetails/?id=3865524584
+- 本地发布文件位于`E:\opencode\ps-deepspace-pawnshop-release\`；上传内容（`workshop\DeepSpacePawnshopInheritance\`）与`package/`/DLL 一致（DLL 65024 字节，SHA-256 `3A4B1FB6…`），`preview.png` 均为 686158 字节；上传文件夹不含 README（README 只在发布包、游戏目录与`package/`里）。
+- 备注：v1.2.0 首次上传因说明字节数超过 Steam 限制报 `Invalid Parameter`，精简说明后重传成功（Change Notes：`v1.2.0: existing-pack overflow now packed into a Christmas gift box ...; hypertech bay storage fix ...`）。
 
 **1.0.4已确认的实机行为（用户操作，助手读日志）：**
 - 垃圾箱回收后，夜间保存日志`Saved snapshot for slot 19: no pouch in this save.`
@@ -150,28 +187,27 @@ E:\opencode\tools\dotnet\dotnet.exe build-server shutdown
 - 再次点击按钮：界面提示当前存档已有一只继承者包，未重复发放（用户反馈）
 - 更早一次同按钮查重：`Reissue requested (settings button) but this save already has a pouch (uid 56935); no extra pouch was granted.`
 
-**待测/待核对（见`TESTING.zh-CN.md`第6节N1–N5）：**
-- N1名称与三色提示文案完整目检
-- N2方案A包内放行/拦截（种子包、瓶子打印机、工具箱等能放；储物容器被拒）
-- N3包本身放进其他背包/储藏区/暗格成功，特殊容器拒绝
-- N4开关关闭后进无包档不自动发包；重开后的触发时机
-- N5主菜单（未进存档）点按钮不崩、提示先进入存档；带待结算特征时按钮走继承
+**实机测试状态（2026-12-29 晚间测试收尾，详见`TESTING.zh-CN.md`第8节）：**
+- 已通过：T1、T2（含固定种子复跑与告知单文案）、T3（1件）、T4（avg 0与197边界）、T5 三条路径（乱流开启下进行中补特征/已有包再领/无包再领均无 `Turbulence:`）、T6、T8 场景1合并与场景2溢出（旧散件+新圣诞礼盒，后柜台/主仓库/外面柜台落点、读档后重挂打开回调）、超科技储藏区放包。
+- 尚未测试（当前条件不具备，先记录）：T4 平均 -200→60% 与取整边界；T7 其他Mod新增阵营/provider；T8 场景3来源无包/空包 404 便签；四处全满进待投放队列及腾空后自动补放；拆盒单件 `pending_loose_items` 兜底；礼盒落垃圾桶分支；空包新开局乱流分支；设置窗口早期偶发 NRE 保护。
 
 **已知性能/兼容结论：**
 - 之前24 FPS主因是`hex`录屏占GPU +高负载游戏/后台，不是Mod独自造成；1.0.2已把网格闸门减到最轻。
-- Pa优化包面板提示本Mod「整项回退3项、部分回退6项/影响多项优化」：因为我们的两个库存热路径补丁（`MayHaveValidInventorySlot`、`UncheckedAccept`）与Pa 9项优化依赖相同方法，Pa自动退回原版避免冲突；不是报错、功能正常，9项名称与解释见`PUBLISH.zh-CN.md` Q13 / `PUBLISH.en.md` Q13。
+- Pa优化包面板提示本Mod「整项回退3项、部分回退6项/影响多项优化」：因为我们的两个库存热路径补丁（`MayHaveValidInventorySlot`、`UncheckedAccept`）与Pa 9项优化依赖相同方法，Pa自动退回原版避免冲突；不是报错、功能正常，9项名称与解释见`PUBLISH.zh-CN.md` Q48 / `PUBLISH.en.md` Q48。
 - 卸载前必须把继承者包清空，否则读档包变“未知”占位且内容丢失。
 
 ---
 
-## 6. 多语言适配未完成清单（以后继续加语言/发布前先看这里）
+## 6. 多语言现状（用户已决定不再处理）
+
+> **2026-12-29 用户决定：多语言的事儿可以不用管了。** 以下仅记录现状备查，不再是待办或发布阻塞项；只保留中/英两份，其他语言回退英文，不主动补充其他语言。
 
 **当前语言资源：**
 - `package/Localization/zh.csv`（27条）
 - `package/Localization/en.csv`（27条）
 - 游戏当前日志`locale=zh`，所以中文正常；其他语言经`ModHelper.GetLocalized`回退到`en.csv`。
 
-**还没有做完/需要处理的部分：**
+**现状与已知限制（仅备查，不处理）：**
 
 1. **只有中文和英文两份CSV**；日/德/俄/法/西/波/葡/意/韩等语言尚无文件，全部显示英文（1.1.0新增的时空乱流开关与告知单文字也仅中/英，其余语言回退英文）。游戏代码里出现过的locale code有`en`、`fr`、`de`、`ptBR`、`it`、`es`、`ru`、`pl`、`ja`、`ko`、`zh`、`zh-Hans`；加语言时文件名必须对应`LocalizationSettings.SelectedLocale.Identifier.Code`（可参考其他创意工坊Mod同时放`zh.csv`与`zh-Hans.csv`的做法）。
 2. **27个本地化键**（新增语言需保持全套）：
