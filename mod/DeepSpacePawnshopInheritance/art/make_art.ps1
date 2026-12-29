@@ -110,9 +110,12 @@ $cyan   = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb
 $gold   = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(255, 255, 214, 120))
 $shadow = New-Object System.Drawing.SolidBrush ([System.Drawing.Color]::FromArgb(180, 5, 8, 20))
 
-$gr.DrawString('继承者包', $titleFont, $shadow, (New-Object System.Drawing.RectangleF 2, 400, $W, 58), $fmt)
-$gr.DrawString('继承者包', $titleFont, $white,  (New-Object System.Drawing.RectangleF 0, 398, $W, 58), $fmt)
-$gr.DrawString('DEEP SPACE PAWNSHOP  ·  INHERITOR''S PACK', $subFont, $cyan, (New-Object System.Drawing.RectangleF 0, 454, $W, 24), $fmt)
+$titleEnFont = New-Object System.Drawing.Font 'Segoe UI', 30, ([System.Drawing.FontStyle]::Bold), ([System.Drawing.GraphicsUnit]::Pixel)
+$gr.DrawString('继承者', $titleFont, $shadow, (New-Object System.Drawing.RectangleF 2, 362, $W, 58), $fmt)
+$gr.DrawString('继承者', $titleFont, $white,  (New-Object System.Drawing.RectangleF 0, 360, $W, 58), $fmt)
+$gr.DrawString('Inheritor', $titleEnFont, $shadow, (New-Object System.Drawing.RectangleF 2, 409, $W, 40), $fmt)
+$gr.DrawString('Inheritor', $titleEnFont, $white,  (New-Object System.Drawing.RectangleF 0, 407, $W, 40), $fmt)
+$gr.DrawString('DEEP SPACE PAWNSHOP  ·  INHERITOR', $subFont, $cyan, (New-Object System.Drawing.RectangleF 0, 452, $W, 24), $fmt)
 $gr.DrawString('3 × 3    ·    2 特征点 / 2 PERK POINTS', $tagFont, $gold, (New-Object System.Drawing.RectangleF 0, 480, $W, 26), $fmt)
 
 $previewPath = Join-Path $pkg 'preview.png'

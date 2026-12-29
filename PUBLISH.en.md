@@ -56,7 +56,7 @@ Open this mod's settings window from the game's **Mods** menu. It contains three
 2. **Get Another Pack** (button)
    - If the current save has **no** Inheritor's Pack (for example you deleted it, or put it in the trash and it was recycled), click once to grant **one** replacement.
    - If the current save **already has one**, it only reports "This save already has an Inheritor's Pack; no extra pack was granted." and does not grant another one.
-3. **Spacetime Turbulence Mode** (toggle, **off by default**, advanced mode, costs no perk points)
+3. **Spacetime Turbulence Mode (Beta)** (toggle, **off by default**, advanced mode, costs no perk points)
    - Toggle tooltip: **"Items in the Inheritor's Pack in a new game may be lost. At least one will always be kept."**
    - When on: only when a **new game** with the **Inheritor** perk inherits the previous save's pack, the number of items in the pack is randomly reduced based on the **average reputation of all factions** at the previous save's time (vanilla factions plus factions added by other mods; every faction gets one equal vote); higher average reputation means less loss: about 20% at +200, 40% at 0, and 60% at -200.
    - No matter what, **at least one item unit is always kept**.
@@ -291,9 +291,9 @@ No. The snapshot file does **not** grow with play time, and it does not copy the
 - The record file is about **244 KB** (with the backup, under 0.5 MB total), and even with many full slots it stays within a few MB;
 - The pack is only looked up and written at the moment of saving, so there is no ongoing resource use; no special cleanup is needed.
 
-### Q40: What is "Spacetime Turbulence Mode" in the mod settings?
+### Q40: What is "Spacetime Turbulence Mode (Beta)" in the mod settings?
 
-It is the **advanced mode toggle** of this mod, **off by default**. When it is on, it only triggers Spacetime Turbulence when starting a **new game** with the **Inheritor** perk — a hard mode where items in the Inheritor's Pack are randomly lost. For the exact loss rules, see Q41.
+It is the **advanced mode toggle** of this mod, **off by default**. When it is on, it only triggers Spacetime Turbulence when starting a **new game** with the **Inheritor** perk — a hard mode where items in the Inheritor's Pack are randomly lost. For the exact loss rules, see Q41. It is currently in Beta; its rules and numbers may change in future updates.
 
 ### Q41: How exactly does Spacetime Turbulence Mode reduce the items in the pack?
 
