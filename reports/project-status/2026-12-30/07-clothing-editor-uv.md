@@ -3,7 +3,7 @@
 - **状态**：搁置（4 天前动过）
 - **版本**：v19（`opencode.ClothingEditorUV.19.var`，1,426,224 字节）
 - **路径**：`E:\opencode\ClothingEditorUV`（已装到 `E:\Virt_A_Mate_vamcn0929\AddonPackages\opencode.ClothingEditorUV.19.var`）
-- **最近动静**：2026-12-25 20:04 更新 README；项目总结已追加到 `E:\opencode\agent.md` 末尾。
+- **最近动静**：2026-12-25 20:04 更新 README；项目总结已追加到 `E:\opencode\LnD\agent.md` 末尾。
 - **功能**：基于 `Regguise.ClothingEditor.10.var` 的独立改版（原版未改动可共存）：
   - **Linked UV**：按 `DAZMesh.UVTriangles` 做 UV 孤岛选择。
   - **Current Wrapped**：从 `_wrapCalls.ActiveGuideWrapStore` / `ActiveWrapExStore` / `_skinWrap.wrapStore` 读取当前实际选中。
@@ -22,4 +22,4 @@
 ## 关键文档
 
 - `README.md`
-- `E:\opencode\agent.md` 末尾「VaM ClothingEditorUV 插件」章节
+- `E:\opencode\LnD\agent.md` 末尾「VaM ClothingEditorUV 插件」章节

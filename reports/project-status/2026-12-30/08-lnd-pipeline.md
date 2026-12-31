@@ -3,7 +3,7 @@
 - **状态**：搁置（4 天前动过）
 - **版本**：v7.3
 - **路径**：`E:\opencode`（`agent.md`、`out\parts_package`、`StudioDev`、`M4_Retarget`、`test`、`tmp`）
-- **最近动静**：2026-12-25 20:08 更新 `E:\opencode\agent.md`；最近一次会话在查 `FY004S_Card_HD` 的服装引用材质/贴图（`Assets/Build/Art/Character/Prefabs/Cloth/FY004S_Card_HD.prefab`，bundle `49\12\2a38d75204a8e4955bbb914f5497.ab`，7 个 SkinnedMeshRenderer）。
+- **最近动静**：2026-12-25 20:08 更新 `E:\opencode\LnD\agent.md`；最近一次会话在查 `FY004S_Card_HD` 的服装引用材质/贴图（`Assets/Build/Art/Character/Prefabs/Cloth/FY004S_Card_HD.prefab`，bundle `49\12\2a38d75204a8e4955bbb914f5497.ab`，7 个 SkinnedMeshRenderer）。
 - **当前成果**：
   - FY：`out\110\FY005C_STUDIO_HD_Complete_Morph.fbx`、`FY005C_STUDIO_HD_Complete_ClothBody.blend`；独立目录 `out\parts_package\FY`。
   - RY：`RY013C_STUDIO_HD_Complete_v3.blend`、`RY013C_STUDIO_HD_Complete_NoHair.blend` / `.fbx`、带头发的 `..._Hair.blend`；独立目录 `out\parts_package\RY`。
@@ -24,6 +24,6 @@
 
 ## 关键文档
 
-- `E:\opencode\agent.md`（完整规则/陷阱/当前状态）
-- `E:\opencode\out\parts_package\FY\README.md`
-- `E:\opencode\out\parts_package\RY\README.md`
+- `E:\opencode\LnD\agent.md`（完整规则/陷阱/当前状态）
+- `E:\opencode\LnD\out\parts_package\FY\README.md`
+- `E:\opencode\LnD\out\parts_package\RY\README.md`

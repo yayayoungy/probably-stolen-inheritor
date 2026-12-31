@@ -1,7 +1,7 @@
 # pixelcore（像素艺术）
 
 - **状态**：搁置（12-14 之后未动；relight 案头未列这张卡）
-- **路径**：`E:\opencode\pixelcore-0.2.0`、`E:\opencode\portrait`、`E:\opencode\quarry_poster`、`E:\opencode\out\pixel_portrait`、`E:\opencode\out\quarry_poster`
+- **路径**：`E:\opencode\pixelcore-0.2.0`、`E:\opencode\portrait`、`E:\opencode\quarry_poster`、`E:\opencode\LnD\out\pixel_portrait`、`E:\opencode\LnD\out\quarry_poster`
 - **最近动静**：2026-12-14 21:26 导出 `out\pixel_portrait\<id>.png`；16:04 `out\quarry_poster\poster.png` / `poster@2x.png` / `poster@4x.png`。
 - **成果**：
   - **pixelcore-0.2.0**：Agent Skill + 零依赖 WebGL2 引擎（146 个 ES module）、references、headless 工具（shot/record/check）。
