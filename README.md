@@ -22,7 +22,7 @@ ps-deepspace-pawnshop/
 │  │  ├─ InheritanceManager.cs            发放、保存快照、结算继承、解码、门控（没有特征不继承）
 │  │  ├─ SnapshotStore.cs                 按存档槽保存腰包快照（ES3→Base64，写在 ModData 目录）
 │  │  ├─ PouchFactory.cs                  继承者包物品工厂（复制原版 fanny_pack 的 3×3 背包）
-│  │  ├─ ModSettings.cs                   Mod 设置：自动发放开关、时空乱流开关（默认关）+「再领一次包」按钮
+│  │  ├─ ModSettings.cs                   Mod 设置：每局自动发 1 个包、时空乱流、轮椅模式开关 +「再领一次包」按钮
 │  │  ├─ Turbulence.cs                    时空乱流模式：固定种子、全阵营等权平均声望比例、堆叠减量
 │  │  ├─ InheritancePouchApi.cs           给其他 Mod 的公开 API + ModHelper.Expose 服务
 │  │  └─ Patches.cs                       6 个 Harmony 补丁（心智重编程器 2、包内闸门 2、包可放进背包/储藏区 1、设置窗口按钮 1）
@@ -64,20 +64,24 @@ E:\opencode\tools\dotnet\dotnet.exe .\tools\scanharness\bin\Release\net8.0\scanh
     .\mod\DeepSpacePawnshopInheritance\bin\Release\netstandard2.1\DeepSpacePawnshopInheritance.dll
 ```
 
-> 装好新构建后：如果「改装件」里本Mod的开发者模式是关的，游戏会要求「审核并启用」一次（或在详情里打开「开发者模式」让同文件夹的后续重编译自动受信任）。当前已安装到游戏 `Mods\DeepSpacePawnshopInheritance\` 的是 v1.2.0（manifest 1.2.0、DLL 65024 字节，SHA-256 `3A4B1FB6…`）；扫描器 `Refused=False / 171 方法 / 0 发现`。
+> 装好新构建后：如果「改装件」里本Mod的开发者模式是关的，游戏会要求「审核并启用」一次（或在详情里打开「开发者模式」让同文件夹的后续重编译自动受信任）。当前已安装到游戏 `Mods\DeepSpacePawnshopInheritance\` 的是 v1.2.1（manifest 1.2.1、DLL 66560 字节，SHA-256 `47ED03EB…`；**尚未实机验证、尚未上传创意工坊**，线上仍是 v1.2.0）；扫描器 `Refused=False / 176 方法 / 0 发现`。
 
 ## 关键设计速记
 
 - **指定继承者包**：独立物品ID `deepspace_pawnshop_inheritance.pouch`，工厂复制原版`fanny_pack`（3×3、可装备、`BACKPACK_TAG`/`CONTAINER_TAG`/`IMPORTANT_TAG`）；通过`MayHaveValidInventorySlot`前置只对继承者包放行“其他背包/腰包主网格、储藏区/走私仓/暗格”，所以包本身可以放进别处。
 - **包内规则（1.0.3，方案A）**：只按标签禁包类（`BACKPACK_TAG` / `backpack` / `POUCH_TAG`）并按ID禁真正的储物容器（储藏区、走私仓/暗格、锁箱/柜子）；种子包、预置容器、机器（含瓶子打印机）、工具箱等只要尺寸能放进3×3都放行。快照/解码使用同一套判断过滤。
-- **任意存档拿到（1.0.4设置）**：模组设置里「自动发放继承者包」默认开启，每局第一次开局或读档时自动发一只空的，`granted`记在模组数据里，丢了不会自动补发；关掉开关后任何存档都不再自动发包（「继承者」特征的正常继承不受影响）。设置里的「再领一次包」按钮只会在当前存档确实没有包时补发一只（整个商店含垃圾箱待回收区/暗格/雇佣兵都查重），补发后标记`granted`+`inherited`防止之后再出一只。
+- **任意存档拿到（1.0.4设置）**：模组设置里「每局自动发 1 个包」（原名「自动发放继承者包」，1.2.1 改名）默认开启，每局第一次开局或读档时自动发一只空的，`granted`记在模组数据里，丢了不会自动补发；关掉开关后任何存档都不再自动发包（「继承者」特征的正常继承不受影响）。设置里的「再领一次包」按钮只会在当前存档确实没有包时补发一只（整个商店含垃圾箱待回收区/暗格/雇佣兵都查重），补发后标记`granted`+`inherited`防止之后再出一只。
 - **保存时快照**：`OnGameSaving`里用`SaveManager.EncodeNodes(pouch)`把本局carrier腰包整棵子树编码为`SaveState` JSON，外加物品的`ItemFeature`列表（`ES3.Serialize` → Base64）；两者再由`ES3.Serialize`序列化、Base64后写入`ModData/deepspace_pawnshop_inheritance/inheritance_snapshots.dat`（上一版自动备份为`.bak.dat`）。
 - **上一个档**：按槽记录，取`savedAtUnixSeconds`最大的其他槽；新游戏时所有槽都可选，进行中存档排除当前槽。
-- **门控（口子）**：只有`StartingPerk.IsPerkActive("deepspace_pawnshop_inheritance.inherited_pouch")`为真才结算继承；结算点：`OnNewGameStarted`、`OnGameLoadedLate`、`OnWakingUpEarly`、`OnShutterOpenedEarly`、`OnGameSaving`（保存前兜底）、心智重编程器`Apply`后置补丁、公开API。特征`mindEditable=true`，并后置修补`MindReprogrammerHelper.GetEditablePerks`让原版心智重编程器列出它。
+- **门控（口子）**：只有`StartingPerk.IsPerkActive("deepspace_pawnshop_inheritance.inherited_pouch")`为真（或 1.2.1「轮椅模式」新开局写入的`wheelchair_run`标记为真）才结算继承；统一判定`IsInheritanceAllowed()`；结算点：`OnNewGameStarted`、`OnGameLoadedLate`、`OnWakingUpEarly`、`OnShutterOpenedEarly`、`OnGameSaving`（保存前兜底）、心智重编程器`Apply`后置补丁、公开API。特征`mindEditable=true`，并后置修补`MindReprogrammerHelper.GetEditablePerks`让原版心智重编程器列出它。
 - **解码**：`SaveManager.DecodeNodes` →逐项执行游戏读档时的后置加载步骤→重分配`uniqueId` →反序列化`ItemFeature`并把`parentItemUniqueId`重映射挂回物品→ `ModHelper.MoveItemToInventory`。
 - **能力为空**：没有`System.IO`、没有带路径/双字符串的ES3调用（`ES3.Serialize/Deserialize`是纯内存调用，字符串参数个数为0，不在扫描器的files规则里）；官方扫描器实测`Refused=False / Capabilities 空 / Findings 0`。
 
-## 当前状态（2026-12-29 21:26，v1.2.0 已构建并更新到 Steam 创意工坊（公开））
+## 当前状态（2027-01-01，v1.2.1 已构建并安装到本地游戏，待实机验证；创意工坊线上为 v1.2.0）
+
+- **v1.2.1新增（仅本地）**：设置里新增第 4 项「**轮椅模式**」开关（`wheelchair_mode`，默认关闭）。开启后**下一局新开局**即使不选「继承者」特征也会照常走继承流程：`OnNewGameStarted`在没选特征且开关开启时把`wheelchair_run=true`写进这一局的模组数据，再按原有新开局继承`DeliverInheritance("new game with wheelchair mode", true)`；继承判定统一改为`IsInheritanceAllowed()` = `IsPerkActive() || IsWheelchairRun()`（`IsPerkActive()`仍只表示特征）。只对新开局生效，开启后读旧档不追溯继承；开关不自动关闭（开着就一直生效，需要时手动关）。CSV 新增`config_wheelchair_label`/`config_wheelchair_tooltip`（共29键）；`manifest.xml` 1.2.1；扫描器`176方法 / 0发现`。**待实机测试**：见`TESTING.zh-CN.md`第9节 W1–W6；**尚未上传创意工坊**。
+
+## 发布状态（2026-12-29 21:26，v1.2.0 已更新到 Steam 创意工坊（公开））
 
 - **已发布 Steam 创意工坊**：物品 ID `3865524584`，标题「继承者 Inheritor」，`visibility=0`（公开），物品页 https://steamcommunity.com/sharedfiles/filedetails/?id=3865524584 。2026-12-29 21:26 复核：Steam Web API 返回`result=1`、`file_size=757375`字节、`time_updated=2026-12-29 21:26:36`，说明已更新到 v1.2.0（含圣诞礼盒/超科技储藏区条目）。发布文件在`E:\opencode\ps-deepspace-pawnshop-release\`（`workshop\workshop.vdf`已写入`publishedfileid=3865524584`、`visibility=0`；`DeepSpacePawnshopInheritance-v1.2.0.zip` 731397 字节）。
 - **v1.2.0新增**：已有非空继承者包时，溢出的继承物品打包进**圣诞礼盒**（`gift`，内容以编码快照存 ModData `wrapped_gift_<uid>`，读档后自动重挂双击回调），礼盒与便签优先放**后柜台台面**，放不下按 **主仓库 → 垃圾桶 → 外面柜台** 整体放下；双击礼盒盒子消失、原物品掉到礼盒所在台面；四处全满时礼盒/单件进待投放队列（`pending_wrapped_gifts` / `pending_loose_items`），读档/保存前/醒来/卷帘门打开时自动补放，不丢弃。溢出兜底顺序改为 主仓库→垃圾桶→外面柜台。继承者包可放进**超科技储藏区**（`hypertech_bay`）等带标签页的储藏区。扫描器 `171方法 / 0发现`。
@@ -87,7 +91,7 @@ E:\opencode\tools\dotnet\dotnet.exe .\tools\scanharness\bin\Release\net8.0\scanh
   1. 物品/Mod更名「继承者包」（英文Inheritor's Pack），提示框蓝/绿/白三行按用户给定文案更新；
   2. 包内改为方案A：只禁包类标签+真正储物容器ID，其余（种子包、预容器、机器、工具箱等）按尺寸放行；
   3. 包本身可放进其他背包/腰包或储藏区/走私仓/暗格（新补丁`PouchMayBeStoredInBagPatch`）；
-  4. 新增`ModConfig`开关「自动发放继承者包」（默认开，关闭后不自动发包）；
+  4. 新增`ModConfig`开关「自动发放继承者包」（默认开，关闭后不自动发包；1.2.1 改名「每局自动发 1 个包」）；
   5. 新增设置窗口按钮「再领一次包」（`ModSettings.AddReissueControl`，由`ModConfigWindow.Open`后置注入），保证当前存档最多补发一只。
 - **v1.0.4构建自检**：安装到游戏`Mods\DeepSpacePawnshopInheritance\`；扫描器`Refused=False / 能力空 / 118 方法 / 0 发现`；6个Harmony补丁类。
 - **实机测试收尾（2026-12-29 晚间）**：已通过 T1、T2（固定种子+告知单文案）、T3 单件、T4 的 0/197 边界、T5 三条路径、T6、T8 场景1/2、超科技储藏区放包、礼盒落点与读档后打开；尚未测试项（当前条件不具备）记在 `TESTING.zh-CN.md` 第 8 节末尾：T4 -200/取整边界、T7 其他Mod阵营/provider、T8 场景3 404、四处全满待投放队列、`pending_loose_items`、礼盒落垃圾桶、空包新开局乱流、设置窗口早期偶发NRE。

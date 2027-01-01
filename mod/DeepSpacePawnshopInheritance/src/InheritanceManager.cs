@@ -45,6 +45,7 @@ namespace DeepSpacePawnshopInheritance
         internal const string KeyInherited = "inherited";             // the inheritance was already resolved in this run
         internal const string KeyCarrierUid = "carrier_uid";          // uniqueId of the pouch that is carried forward
         internal const string KeyInheritedFromSlot = "inherited_from_slot";
+        internal const string KeyWheelchairRun = "wheelchair_run";    // this run was started with wheelchair mode on (inherits without the perk)
         private const string KeyPendingGifts = "pending_wrapped_gifts"; // queued intact gift payloads when every store inventory is full
         private const string KeyPendingLooseItems = "pending_loose_items"; // queued loose item entries when every store inventory is full
 
@@ -77,6 +78,26 @@ namespace DeepSpacePawnshopInheritance
             return ModHelper.IsStartingPerkActive(PerkId);
         }
 
+        /// <summary>
+        /// True when this run was started as a new game while the "wheelchair mode" setting was on and the
+        /// [Inheritor] perk was not picked. The flag is stored in the run's mod data, so reloading the save
+        /// (or a retry after a failed delivery) keeps the run eligible for the inheritance.
+        /// </summary>
+        public static bool IsWheelchairRun()
+        {
+            return ModHelper.GetModDataBool(ModId, KeyWheelchairRun, false);
+        }
+
+        /// <summary>
+        /// True when this run may resolve the inheritance: the [Inheritor] starting perk is active, or the
+        /// run was started under wheelchair mode. Existing saves without the perk are never affected by
+        /// turning wheelchair mode on later (the flag is only written when a new game starts).
+        /// </summary>
+        public static bool IsInheritanceAllowed()
+        {
+            return IsPerkActive() || IsWheelchairRun();
+        }
+
         public static bool HasInherited()
         {
             return ModHelper.GetModDataBool(ModId, KeyInherited, false);
@@ -84,7 +105,7 @@ namespace DeepSpacePawnshopInheritance
 
         public static bool HasPendingInheritance()
         {
-            return IsRunReady() && IsPerkActive() && !HasInherited();
+            return IsRunReady() && IsInheritanceAllowed() && !HasInherited();
         }
 
         private static bool HasGranted()
@@ -430,10 +451,20 @@ namespace DeepSpacePawnshopInheritance
             try
             {
                 NormalizePouchValues();
-                if (IsPerkActive())
+                bool perkActive = IsPerkActive();
+                if (!perkActive && ModSettings.WheelchairModeEnabled)
                 {
-                    // Primary path: the starting perk is active on a brand new save.
-                    DeliverInheritance("new game with starting perk", true);
+                    // Wheelchair mode: this brand new run inherits even though the [Inheritor] perk was not
+                    // picked. Mark the run so the retry/reload paths treat it like a perk-active run; older
+                    // saves that lack the flag are not touched by the toggle.
+                    SetFlag(KeyWheelchairRun, true);
+                    log.Log("Wheelchair mode is on: this new game was started without the [Inheritor] perk and will still inherit.");
+                }
+                if (perkActive || IsWheelchairRun())
+                {
+                    // Primary path: the starting perk is active on a brand new save, or wheelchair mode
+                    // unlocked the inheritance for this new run.
+                    DeliverInheritance(perkActive ? "new game with starting perk" : "new game with wheelchair mode", true);
                 }
                 else
                 {
@@ -456,10 +487,11 @@ namespace DeepSpacePawnshopInheritance
                 NormalizePouchValues();
                 EnsureWrappedGiftHandlers();
                 RetryPendingDeliveries("save loaded");
-                if (IsPerkActive() && !HasInherited())
+                if (IsInheritanceAllowed() && !HasInherited())
                 {
-                    // The perk is on this run (picked at new game or added later by other means) but the
-                    // inheritance has not been delivered yet: deliver it now if needed.
+                    // The perk is on this run (picked at new game or added later by other means), or the
+                    // run was started under wheelchair mode, and the inheritance has not been delivered
+                    // yet: deliver it now if needed.
                     DeliverInheritance("save loaded with perk active", false);
                 }
                 else
@@ -478,7 +510,7 @@ namespace DeepSpacePawnshopInheritance
         {
             try
             {
-                if (IsPerkActive() && !HasInherited())
+                if (IsInheritanceAllowed() && !HasInherited())
                 {
                     DeliverInheritance(reason, false);
                 }
@@ -508,8 +540,9 @@ namespace DeepSpacePawnshopInheritance
                 RetryPendingDeliveries("before save");
 
                 // Catch-all: if the perk became active since the last check (added by another mod or by
-                // hand), resolve the inheritance now so it is part of this very save.
-                if (IsPerkActive() && !HasInherited())
+                // hand), or this run was started under wheelchair mode, resolve the inheritance now so it
+                // is part of this very save.
+                if (IsInheritanceAllowed() && !HasInherited())
                 {
                     DeliverInheritance("before save", false);
                 }
@@ -564,7 +597,7 @@ namespace DeepSpacePawnshopInheritance
         /// </summary>
         public static void EnsureAutoGrant(string reason)
         {
-            // Mod setting "自动发放继承者包": when the player turns it off, no save ever receives an
+            // Mod setting "每局自动发 1 个包" (auto_grant): when the player turns it off, no save ever receives an
             // automatic pack (old saves, new games without the perk, periodic checks). The explicit
             // "再领一次包" button and inheritance through the [Inheritor] perk are not affected.
             if (!ModSettings.AutoGrantEnabled)
@@ -652,7 +685,7 @@ namespace DeepSpacePawnshopInheritance
                     return ReissueResult.AlreadyPresent;
                 }
 
-                if (IsPerkActive() && !HasInherited())
+                if (IsInheritanceAllowed() && !HasInherited())
                 {
                     DeliverInheritance("reissue button", false);
                     GameItem delivered = FindAnyPouch();
@@ -714,12 +747,13 @@ namespace DeepSpacePawnshopInheritance
         // ------------------------------------------------------------------------------------------
 
         /// <summary>
-        /// Resolves the pending inheritance if (and only if) the starting perk is active on the current
-        /// run and it has not been resolved yet. This is the single gate for every inheritance path.
+        /// Resolves the pending inheritance if (and only if) the inheritance is unlocked on the current
+        /// run (starting perk active, or started under wheelchair mode) and it has not been resolved yet.
+        /// This is the single gate for every inheritance path.
         /// </summary>
         public static bool EnsureInheritance(string reason, bool newGame)
         {
-            if (!IsRunReady() || !IsPerkActive() || HasInherited())
+            if (!IsRunReady() || !IsInheritanceAllowed() || HasInherited())
             {
                 return false;
             }
@@ -741,10 +775,11 @@ namespace DeepSpacePawnshopInheritance
                 log.Warning("Inheritance requested (" + reason + ") but no run is loaded.");
                 return false;
             }
-            if (!IsPerkActive())
+            if (!IsInheritanceAllowed())
             {
-                // Hard gate: without the starting perk an ongoing save cannot inherit anything.
-                log.Log("Inheritance requested (" + reason + ") but the starting perk is not active; ignored.");
+                // Hard gate: without the starting perk (and without being started under wheelchair mode)
+                // nothing can be inherited.
+                log.Log("Inheritance requested (" + reason + ") but the starting perk is not active and this run was not started with wheelchair mode; ignored.");
                 return false;
             }
             if (HasInherited())
@@ -2095,6 +2130,8 @@ namespace DeepSpacePawnshopInheritance
                 + "; carrierPresent=" + (carrier != null)
                 + "; carrierItems=" + (carrier != null && carrier.contentWindow != null && carrier.contentWindow.child != null
                     ? CountChildItems(carrier) : 0)
+                + "; wheelchairMode=" + ModSettings.WheelchairModeEnabled
+                + "; wheelchairRun=" + IsWheelchairRun()
                 + "; snapshots=[" + SnapshotStore.DescribeSlots() + "]";
         }
 

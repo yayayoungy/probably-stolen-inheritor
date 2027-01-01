@@ -5,7 +5,7 @@ item_pouch_name,Inheritor's Pack
 item_pouch_desc,"A special fanny pack, just 3×3 cells like a regular one. What to put inside is up to you. Don't underestimate it."
 tooltip_pouch_rule,"Storage items (backpacks, storage bays, hidden compartments, etc.) cannot be put inside this pack."
 tooltip_pouch_how,"Put items in and save your progress. A new game started with the [Inheritor] perk inherits the pack with everything inside."
-config_auto_grant_label,Automatically grant the Inheritor's Pack
+config_auto_grant_label,Automatically grant 1 pack per run
 config_auto_grant_tooltip,"Default: on. When opening a save that has no Inheritor's Pack yet (an old save or a save that has not inherited), one empty pack is granted automatically. Turn it off to stop all automatic grants; inheritance through the [Inheritor] perk still works. Use the button below to grant a replacement manually."
 settings_button_reissue,Get Another Pack
 settings_button_reissue_tip,"If this save has no Inheritor's Pack (deleted or recycled), click once to grant a new one. If a pack already exists, no extra pack is granted."
@@ -19,6 +19,8 @@ settings_reissue_busy,Already busy - try again in a moment.
 settings_reissue_failed,Could not grant the pack: the inventories may be full. Free some space and try again.
 config_turbulence_label,Spacetime Turbulence Mode
 config_turbulence_tooltip,"Items in the Inheritor's Pack in a new game may be lost. At least one will always be kept."
+config_wheelchair_label,Wheelchair Mode
+config_wheelchair_tooltip,"Default: off. When on, a new game inherits the Inheritor's Pack and its contents from the previous save even if the [Inheritor] perk is not picked."
 turbulence_note_name,Spacetime Turbulence Notice
 turbulence_note_desc,"You encountered spacetime turbulence and some accidents happened. The Spacetime Administration expresses its deep regret."
 turbulence_note_flavor,Probably perfunctory.

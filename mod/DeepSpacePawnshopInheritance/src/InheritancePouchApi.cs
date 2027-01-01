@@ -6,7 +6,9 @@ namespace DeepSpacePawnshopInheritance
     /// Public integration surface for other mods.
     ///
     /// Gate: an ongoing save can only inherit the pouch while the starting perk
-    /// <see cref="PerkId"/> is active on its <c>PlayerStore.startingPerks</c>.
+    /// <see cref="PerkId"/> is active on its <c>PlayerStore.startingPerks</c> - or the run was started
+    /// as a new game with the mod setting "wheelchair mode" (轮椅模式) turned on (the run then carries
+    /// a <c>wheelchair_run</c> mod data flag and behaves like a perk-active run for inheritance).
     /// Another mod can either
     ///   (a) add that perk id to the save's starting perk list - the inheritance is then delivered
     ///       automatically (immediately after the Mind Reprogrammer applies it, or at the latest on the
@@ -38,7 +40,7 @@ namespace DeepSpacePawnshopInheritance
             return InheritanceManager.IsRunReady() && InheritanceManager.HasInherited();
         }
 
-        /// <summary>True if a run is loaded, the perk is active and the inheritance has not been resolved yet.</summary>
+        /// <summary>True if a run is loaded, the inheritance is unlocked (perk active or a wheelchair-mode run) and it has not been resolved yet.</summary>
         public static bool HasPendingInheritance()
         {
             return InheritanceManager.HasPendingInheritance();

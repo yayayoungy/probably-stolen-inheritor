@@ -2,8 +2,9 @@
 
 > 命名：Mod列表显示名为**「继承者」**（`manifest.xml`的`<Name>继承者 Inheritor</Name>`，固定中英双语），它发放的物品名为**「继承者包」**（Inheritor's Pack）；日志前缀随之变为`[继承者]:`。
 
-> 最后更新：2026-12-29  
-> 当前版本：**v1.2.0**（已构建并安装到游戏，已发布到 Steam 创意工坊并公开；2026-12-29 晚间测试收尾，剩余条件不具备的待测项记在 `TESTING.zh-CN.md` 第 8 节）  
+> 最后更新：2027-01-01  
+> 当前版本：**v1.2.1**（2027-01-01 新增设置项「轮椅模式」，已构建并安装到游戏、扫描器自检通过；**尚未实机验证、尚未上传创意工坊**——创意工坊上仍是 v1.2.0；实机测试单见 `TESTING.zh-CN.md` 第 9 节）  
+> 上一发布版本：v1.2.0（2026-12-29 晚间测试收尾，已发布到 Steam 创意工坊并公开；剩余条件不具备的待测项记在 `TESTING.zh-CN.md` 第 8 节）  
 > Steam 创意工坊：[继承者 Inheritor（物品 ID 3865524584）](https://steamcommunity.com/sharedfiles/filedetails/?id=3865524584)（`visibility=0` 公开）  
 > 适用游戏：Probably Stolen **1.0.2.x**（当前1.0.2.2）
 
@@ -17,11 +18,11 @@
 
 - Mod源码与构建：`E:\opencode\ps-deepspace-pawnshop\mod\DeepSpacePawnshopInheritance\`
 - 已安装到游戏：`C:\Program Files (x86)\Steam\steamapps\common\Probably Stolen\Mods\DeepSpacePawnshopInheritance\`
-  - `manifest.xml`版本1.2.0、`DeepSpacePawnshopInheritance.dll`（65024字节，SHA-256 `3A4B1FB6…`）
-  - `Localization/{zh,en}.csv`、`Textures/Items/pouch_perk_icon.png`、`preview.png`、`README*.md`
-- 官方扫描器自检（`tools\scanharness`）：`Refused=False`、能力空、`MethodsScanned=171`、`Findings=0 / HardFlags=0 / Pending=0`
-- 游戏内日志：`Harmony: 5 method(s) patched`（6个Harmony补丁类，其中两个补丁挂在同一个方法`MayHaveValidInventorySlot`上）
-- **已发布 Steam 创意工坊（公开，2026-12-29 复核）**：
+  - `manifest.xml`版本1.2.1、`DeepSpacePawnshopInheritance.dll`（66560字节，SHA-256 `47ED03EB…`）
+  - `Localization/{zh,en}.csv`（各29键）、`Textures/Items/pouch_perk_icon.png`、`preview.png`、`README*.md`
+- 官方扫描器自检（`tools\scanharness`，v1.2.1）：`Refused=False`、能力空、`MethodsScanned=176`、`Findings=0 / HardFlags=0 / Pending=0`
+- 游戏内日志：`Harmony: 5 method(s) patched`（6个Harmony补丁类，其中两个补丁挂在同一个方法`MayHaveValidInventorySlot`上）——v1.2.1 没有新增补丁类
+- **已发布 Steam 创意工坊（公开，2026-12-29 复核；当前线上为 v1.2.0，v1.2.1 尚未上传）**：
   - 物品 ID：`3865524584`；标题：`继承者 Inheritor`；`visibility=0`（公开）
   - 物品页：https://steamcommunity.com/sharedfiles/filedetails/?id=3865524584
   - Steam Web API `ISteamRemoteStorage/GetPublishedFileDetails` 复核（2026-12-29 21:26 更新 v1.2.0 后）：`result=1`；`time_created=2026-12-29 10:12:07`、`time_updated=2026-12-29 21:26:36`（本地时间）；`file_size=757375` 字节（含新 DLL、manifest 与新说明）；页面显示 v1.2.0 中英文说明与 GitHub 链接
@@ -32,7 +33,7 @@
 
 ---
 
-## 2. 当前功能与规则（v1.2.0）
+## 2. 当前功能与规则（v1.2.1）
 
 ### 物品「继承者包」
 - 独立物品ID：`deepspace_pawnshop_inheritance.pouch`；工厂复制原版`fanny_pack`（3×3、可装备、`isCombatBackpack`、`BACKPACK_TAG`/`CONTAINER_TAG`/`IMPORTANT_TAG`/`backpack`/`equippable`、自身标签`DS_INHERITANCE_POUCH_TAG`，网格带运行时标签`DS_INHERITANCE_POUCH_GRID_TAG`）。
@@ -54,7 +55,7 @@
 ### 特征「继承者」与继承
 - 特征ID `deepspace_pawnshop_inheritance.inherited_pouch`，正面，2点，`mindEditable=true`。
 - 补丁：`GetEditablePerks`后置（让心智重编程器列出）、`Apply`后置（装上立即结算）。
-- 门控：没有特征不继承；结算点`OnNewGameStarted`、`OnGameLoadedLate`、`OnWakingUpEarly`、`OnShutterOpenedEarly`、`OnGameSaving`保存前兜底、心智重编程器Apply、公开API。
+- 门控：没有特征不继承；结算点`OnNewGameStarted`、`OnGameLoadedLate`、`OnWakingUpEarly`、`OnShutterOpenedEarly`、`OnGameSaving`保存前兜底、心智重编程器Apply、公开API。**1.2.1 起**统一走`IsInheritanceAllowed()` = `IsPerkActive() || IsWheelchairRun()`：开启「轮椅模式」后新开局即使没选特征，也会在开档时写入模组数据`wheelchair_run=true`并照常走上述继承（仅新开局；旧存档没有该标记、不受影响）。`IsPerkActive()`本身仍只代表特征是否激活（公开API语义不变）。
 - 快照：每次保存通过`SaveManager.EncodeNodes(pouch)` + `ItemFeature`列表，ES3→Base64写入`ModData\deepspace_pawnshop_inheritance\inheritance_snapshots.dat`（上一版`.bak.dat`）；按槽记录最近保存时间。新游戏取所有槽最近保存者；进行中存档补特征取除当前槽外最近保存者。
 - 解码：`SaveManager.DecodeNodes` →逐项执行读档后置加载步骤→重分配`uniqueId` →清除工厂重建词条→重映射并挂回快照词条→ `MoveItemToInventory`；快照/解码都会`FilterStorageLikeNodes`。
 - 「上一个档」没有包或无快照：给一只全新的空继承者包（`fresh_empty`）；解码失败也回退空包并warning。
@@ -62,7 +63,7 @@
 - 1.2.0：继承者包可放进超科技储藏区（`hypertech_bay`）等带标签页的储藏区（`IsAllowedPouchHome` 改为允许宿主任意后代网格）；溢出兜底顺序改为 主仓库→垃圾箱→外面柜台；礼盒落点与待投放队列见上。
 
 ### 设置（1.0.4，`ModSettings.cs`）
-- `ModConfig.For(ModId).Define("auto_grant", true, "继承者包", …)`：开关「自动发放继承者包/ Automatically grant the Inheritor's Pack」，**默认开启**。
+- `ModConfig.For(ModId).Define("auto_grant", true, "继承者包", …)`：开关「每局自动发 1 个包/ Automatically grant 1 pack per run」（原名「自动发放继承者包/ Automatically grant the Inheritor's Pack」，1.2.1 改名；配置键仍为`auto_grant`），**默认开启**。
   - 关闭后`EnsureAutoGrant`直接返回，任何存档不再自动发空包；`DeliverInheritance`（特征正常继承）不受影响；按钮也不受影响。
   - 重新打开不会立刻发，等下一次触发（读档/新档/新一天醒来/卷帘门打开）。如果该局`granted=true`（以前发过后来丢了），开关重开也不会再发，只能点「再领一次包」。
 - 按钮「再领一次包/ Get Another Pack」：`ModConfigWindow.Open`后置补丁`ModConfigWindowOpenPatch`只给本Mod设置窗口注入一行按钮+状态文字（`ModSettings.AddReissueControl`，用`CustomUIBuilder`构造并插到滚动区与底部按钮之间）。
@@ -72,6 +73,8 @@
   - 已从日志确认：垃圾箱回收后保存快照为`no pouch in this save`；新的一天没有自动发；设置按钮补发`uniqueId=69435`；保存为`0 item stack(s), 0 feature(s)`；之后用户复测再点只收到“已有一只包”的提醒。
 - 1.1.0新开关「时空乱流模式」（`turbulence_mode`，默认false）：仅`newGame=true`的`DeliverInheritance`且开关开启时触发；保存时自动采集`PlayerStore.storeReputations`全部阵营（含其他Mod新增）+已注册provider；全部阵营等权平均线性映射[-200,200]→[60%,20%]丢失比例（平均+200=20%，0=40%，-200=60%，向下取整）；固定种子（不含savedAt，v3格式）包含全部阵营`factionId+声望`按id排序；包内直接堆叠加权等概率逐件减1，至少留1个单位；真实丢失后生成原生`postit`便签「时空乱流告知单」。旧快照缺`factionReps`回退旧8个固定字段（缺省0）、缺`runID/runNumber`按空/0处理。兼容口子：`InheritancePouchApi.RegisterTurbulenceReputationProvider(string, Func<int>)` / `UnregisterTurbulenceReputationProvider`，Expose键`register_turbulence_reputation_provider` / `unregister_turbulence_reputation_provider`。
 - 1.1.0本地化共27个键（1.1.0新增`config_turbulence_label`、`config_turbulence_tooltip`、`turbulence_note_name`、`turbulence_note_desc`、`turbulence_note_flavor`、`inherit_note_title`、`inherit_note_has_pack`、`inherit_note_has_pack_sign`、`inherit_note_nothing`）。
+- 1.2.1新开关「轮椅模式」（`wheelchair_mode`，默认false）：只在`OnNewGameStarted`、没选「继承者」特征且开关开启时触发——把`wheelchair_run=true`写进这一局的模组数据，然后按原有`DeliverInheritance("new game with wheelchair mode", true)`走完整新开局继承（从最近保存的槽继承包与内容、无包/空包规则、404便签、同时开乱流模式也照常结算、`auto_grant`关着也不受影响）。之后`HasPendingInheritance`/`OnGameLoadedLate`/`OnPeriodicCheck`/`OnGameSaving`/`ReissuePouch`/`EnsureInheritance`/`DeliverInheritance`硬闸门都改用`IsInheritanceAllowed()`，所以该局读档/保存/重试与有特征时一致。开关**不会自动关闭**（开着就一直对之后的不选特征新开局生效）；开启后读已有旧档不追溯继承（它们没有`wheelchair_run`标记）；轮椅模式局之后就算再选特征/用重编程器补特征也只结算一次。日志：`Wheelchair mode is on: this new game was started without the [Inheritor] perk and will still inherit.`、`Inheritance delivered (new game with wheelchair mode): ...`；`DescribeStatus()`末尾多出`wheelchairMode=`、`wheelchairRun=`。
+- 1.2.1本地化共29个键（新增`config_wheelchair_label`、`config_wheelchair_tooltip`）。
 
 ### 给其他Mod的接口（`InheritancePouchApi.cs`）
 - 公开API：`IsPerkActive`、`HasInherited`、`HasPendingInheritance`、`GrantPerk`、`DeliverInheritance`、`GrantPerkAndInherit`、`DescribeStatus`。
@@ -86,9 +89,10 @@
 - **1.0.1**：修首次保存`savedItemFeatureList`空引用；修解码词条翻倍（先清重建词条再挂权威词条）；修套娃（专用accept +网格闸门+快照过滤）；特征更名「继承者」+新描述；实机通过R1–R5。
 - **1.0.2**：性能减负——网格闸门3→2、增加`DS_INHERITANCE_POUCH_GRID_TAG`快速返回、移除`TryFindOneValidInventorySlot`补丁；行为不变。
 - **1.0.3**：物品/Mod更名「继承者包」；包内规则改为方案A（只禁包类+真正储物容器ID，其余按尺寸）；包本身可放进其他背包/储藏区/暗格（新增`PouchMayBeStoredInBagPatch`）；提示框文案更新。
-- **1.0.4**：新增`ModConfig`开关「自动发放继承者包」（默认开）与设置窗口按钮「再领一次包」（`ModSettings.cs` + `ModConfigWindowOpenPatch`，单包查重）；新增`UnityEngine.TextRenderingModule`引用（`TextAnchor`）。
+- **1.0.4**：新增`ModConfig`开关「自动发放继承者包」（默认开；1.2.1 改名「每局自动发 1 个包」）与设置窗口按钮「再领一次包」（`ModSettings.cs` + `ModConfigWindowOpenPatch`，单包查重）；新增`UnityEngine.TextRenderingModule`引用（`TextAnchor`）。
 - **1.1.0**：新增「时空乱流模式」开关（默认关）、`Turbulence.cs`（固定种子/全阵营等权平均声望比例/堆叠减量/至少留1件）、`SlotSnapshot`新字段`runID`/`runNumber`、动态`factionReps`列表（含Mod阵营）及旧8个固定字段兼容回退、原生`postit`告知单（标题「时空乱流告知单」，正文“你遭遇了时空乱流，发生了一些意外。时空管理局深表遗憾。”，flavor“可能是敷衍。”）；英文标题Spacetime Turbulence Notice /正文... Probably perfunctory.。**2026-12-29 已发布到 Steam 创意工坊（物品 ID 3865524584，公开）。**
 - **1.2.0**：已有非空包溢出改为圣诞礼盒（自定义双击打开，内容存 ModData，读档重挂回调）；礼盒与便签落点 后柜台→主仓库→垃圾桶→外面柜台；四处全满进待投放队列稍后自动补放；溢出兜底顺序改 主仓库→垃圾桶→外面柜台；继承者包可放进超科技储藏区等带标签页储藏区。**2026-12-29 21:26 已更新到 Steam 创意工坊同一物品（file_size=757375，visibility=0）。**
+- **1.2.1（2027-01-01，本地已构建安装，未上传创意工坊、未实机验证）**：新增「轮椅模式」设置开关（默认关，`wheelchair_mode`）：开启后下一局新开局不选「继承者」特征也能走继承流程；仅对新开局生效（新开局写`wheelchair_run`标记，旧存档不追溯）；开关不自动关闭。`ModSettings.cs`新增`KeyWheelchairMode`/`WheelchairModeEnabled`；`InheritanceManager.cs`新增`KeyWheelchairRun`、`IsWheelchairRun()`、`IsInheritanceAllowed()`并替换各处继承判定；新增`config_wheelchair_label`/`config_wheelchair_tooltip`（CSV共29键）；`manifest.xml`版本1.2.1并补了一句轮椅模式说明；扫描器176方法/ 0发现。同日把原「自动发放继承者包」开关显示名改为「每局自动发 1 个包」（`config_auto_grant_label` 中/英与代码兜底同步改，英文 Automatically grant 1 pack per run；配置键`auto_grant`、行为均不变）。
 
 ---
 
@@ -203,15 +207,15 @@ Invoke-RestMethod -Method Post -Uri 'https://api.steampowered.com/ISteamRemoteSt
 > **2026-12-29 用户决定：多语言的事儿可以不用管了。** 以下仅记录现状备查，不再是待办或发布阻塞项；只保留中/英两份，其他语言回退英文，不主动补充其他语言。
 
 **当前语言资源：**
-- `package/Localization/zh.csv`（27条）
-- `package/Localization/en.csv`（27条）
+- `package/Localization/zh.csv`（29条；1.2.1 起新增`config_wheelchair_label`、`config_wheelchair_tooltip`）
+- `package/Localization/en.csv`（29条）
 - 游戏当前日志`locale=zh`，所以中文正常；其他语言经`ModHelper.GetLocalized`回退到`en.csv`。
 
 **现状与已知限制（仅备查，不处理）：**
 
 1. **只有中文和英文两份CSV**；日/德/俄/法/西/波/葡/意/韩等语言尚无文件，全部显示英文（1.1.0新增的时空乱流开关与告知单文字也仅中/英，其余语言回退英文）。游戏代码里出现过的locale code有`en`、`fr`、`de`、`ptBR`、`it`、`es`、`ru`、`pl`、`ja`、`ko`、`zh`、`zh-Hans`；加语言时文件名必须对应`LocalizationSettings.SelectedLocale.Identifier.Code`（可参考其他创意工坊Mod同时放`zh.csv`与`zh-Hans.csv`的做法）。
-2. **27个本地化键**（新增语言需保持全套）：
-   `perk_name`、`perk_desc`、`item_pouch_name`、`item_pouch_desc`、`tooltip_pouch_rule`、`tooltip_pouch_how`、`config_auto_grant_label`、`config_auto_grant_tooltip`、`config_turbulence_label`、`config_turbulence_tooltip`、`settings_button_reissue`、`settings_button_reissue_tip`、`settings_status_no_run`、`settings_status_has_pouch`、`settings_status_no_pouch`、`settings_reissue_granted`、`settings_reissue_already`、`settings_reissue_no_run`、`settings_reissue_busy`、`settings_reissue_failed`、`turbulence_note_name`、`turbulence_note_desc`、`turbulence_note_flavor`、`inherit_note_title`、`inherit_note_has_pack`、`inherit_note_has_pack_sign`、`inherit_note_nothing`。
+2. **29个本地化键**（新增语言需保持全套）：
+   `perk_name`、`perk_desc`、`item_pouch_name`、`item_pouch_desc`、`tooltip_pouch_rule`、`tooltip_pouch_how`、`config_auto_grant_label`、`config_auto_grant_tooltip`、`config_turbulence_label`、`config_turbulence_tooltip`、`config_wheelchair_label`、`config_wheelchair_tooltip`、`settings_button_reissue`、`settings_button_reissue_tip`、`settings_status_no_run`、`settings_status_has_pouch`、`settings_status_no_pouch`、`settings_reissue_granted`、`settings_reissue_already`、`settings_reissue_no_run`、`settings_reissue_busy`、`settings_reissue_failed`、`turbulence_note_name`、`turbulence_note_desc`、`turbulence_note_flavor`、`inherit_note_title`、`inherit_note_has_pack`、`inherit_note_has_pack_sign`、`inherit_note_nothing`。
 3. **硬编码中文，未跟随游戏语言：**
    - `manifest.xml`的`<Name>继承者 Inheritor</Name>`（Mod列表显示名固定中英双语，不随游戏语言切换；`<Description>`是静态中英混合文本）
    - `ModSettings.cs`里设置分组标题`"继承者包"`（`ModConfigWindow`直接把section字符串当标题显示，当前无法通过本地化回调切换）

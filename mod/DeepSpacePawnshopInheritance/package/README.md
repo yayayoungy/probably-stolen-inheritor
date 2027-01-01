@@ -2,12 +2,12 @@
 
 > Mod list display name: **Inheritor** (fixed bilingual name, Chinese and English); the item it grants: **Inheritor's Pack**.
 
-For **Probably Stolen 1.0.2.x** (built and tested against 1.0.2.2). Declares no capabilities; the mod scanner reports zero findings. Current version **1.2.0**.
+For **Probably Stolen 1.0.2.x** (built and tested against 1.0.2.2). Declares no capabilities; the mod scanner reports zero findings. Current version **1.2.1**.
 
 ## What it does
 
 - Adds a **designated** pouch item, the *Inheritor's Pack*: same sprite, size and attributes as the vanilla fanny pack (`fanny_pack`), the smallest container in the game (**3×3 cells**, equippable, combat-accessible), under its own item id `deepspace_pawnshop_inheritance.pouch`.
-- **Every save can get it**: when a new game starts, or when any save loads, the player receives one empty Inheritor's Pack if the run has never received one and has not inherited yet, while the **"Automatically grant the Inheritor's Pack"** setting is on (**default: on**). Once per run; if you delete, sell or recycle it, it is not re-granted automatically.
+- **Every save can get it**: when a new game starts, or when any save loads, the player receives one empty Inheritor's Pack if the run has never received one and has not inherited yet, while the **"Automatically grant 1 pack per run"** setting is on (**default: on**; formerly "Automatically grant the Inheritor's Pack"). Once per run; if you delete, sell or recycle it, it is not re-granted automatically.
 - **The pack itself can be stored elsewhere like a vanilla fanny pack**: it may be placed inside other bags/backpacks (`BACKPACK_TAG`) or storage/smuggler bays and the dumping-ground stash (`storage_bay` series, `smuggler_bay` series, `dumping_ground_stash`). Where the pack lives does not matter for inheritance - only what is inside it does. Lock boxes, lockers, fridges, toolboxes, machines and gun slots keep the vanilla rule that refuses backpacks.
 - **Inside the pack only storage items are refused (backpacks, storage bays, hidden compartments, etc.)**:
   - by tag: `BACKPACK_TAG`, `backpack`, `POUCH_TAG` (fanny packs, backpacks, satchels, modular pouches, the Inheritor's Pack itself);
@@ -23,9 +23,9 @@ For **Probably Stolen 1.0.2.x** (built and tested against 1.0.2.2). Declares no 
 
 ## Mod settings
 
-The mod's settings window in the game's Mods menu contains three controls:
+The mod's settings window in the game's Mods menu contains four controls:
 
-1. **Automatically grant the Inheritor's Pack** (toggle, **default: on**):
+1. **Automatically grant 1 pack per run** (toggle, **default: on**; formerly "Automatically grant the Inheritor's Pack", renamed in 1.2.1):
    - On: opening a save that has no pack yet and has not inherited (an old save, or a new game without the perk) grants one empty pack automatically.
    - Off: no save ever receives an automatic pack. Normal inheritance through the **[Inheritor]** perk keeps working.
 2. **Get Another Pack** button:
@@ -38,6 +38,11 @@ The mod's settings window in the game's Mods menu contains three controls:
    - Compatibility hook: every save automatically captures all factions in `PlayerStore.storeReputations` (including mod-added ones); custom reputation sources can call `InheritancePouchApi.RegisterTurbulenceReputationProvider(id, Func<int>)` (no registration needed if the faction is already in storeReputations).
    - If anything is actually lost, one native sticky note (`postit`) is granted: **Spacetime Turbulence Notice**, with the text "You encountered spacetime turbulence and some accidents happened. The Spacetime Administration expresses its deep regret." and flavor "Probably perfunctory."
    - Fixed seed: hashed from the previous snapshot's runID / runNumber / slotId / pouch uniqueId / direct pack stacks / every faction's `factionId+reputation` sorted by factionId (including modded factions), excluding the save timestamp. Old snapshots without `factionReps` fall back to the legacy 8 vanilla fields (missing = 0).
+4. **Wheelchair Mode** (toggle, **off by default**, 1.2.1):
+   - Tooltip: Default: off. When on, a new game inherits the Inheritor's Pack and its contents from the previous save even if the [Inheritor] perk is not picked.
+   - With it on, the **next new game** (even without picking the Inheritor perk) runs the normal inheritance: the pack and everything inside come from the most recently saved save (no pack / empty pack / 404 note rules unchanged); if Spacetime Turbulence Mode is also on it applies to this new-game inheritance as usual.
+   - Only affects **new games**: when a new game starts with the toggle on and the perk absent, the run's mod data gets a `wheelchair_run` flag and from then on behaves like a perk-active run for inheritance. Existing saves are **not** retroactively affected (loading an old save with the toggle on does not suddenly inherit).
+   - The toggle does not turn itself off: while it stays on, every new game started without the perk inherits; turn it off in the settings when you no longer want it.
 
 ## How to use it
 
@@ -84,6 +89,7 @@ If the run already owns its own pack when the perk is added, no second pack is c
 - The mod only touches its own ModData files through `ModHelper`; it never touches save slot files. Harmony patches: 6 patch classes (2 Mind Reprogrammer, 2 pack-content gates, 1 pack-in-bag/storage gate, 1 settings window button).
 - **Spacetime turbulence (1.1.0)**: `Turbulence.cs` edits the encoded snapshot nodes before `SaveManager.DecodeNodes` (reducing stack counts and pruning emptied stacks). `SlotSnapshot` gained `runID` / `runNumber`, a dynamic `factionReps` list (`factionId` + `reputation`, captured at save time from `PlayerStore.storeReputations` plus registered providers, sorted by factionId) and the legacy 8 fixed fields as fallback. The loss ratio uses the equal-weight average of all captured faction reps (+200=20%, 0=40%, -200=60%, rounded down, at least 1 unit kept); the seed (v3 prefix) includes every faction id+reputation. Only `DeliverInheritance(..., newGame: true)` applies turbulence; after the pack is placed, real losses spawn the native `postit` notice.
 - **Wrapped inheritance gift (1.2.0)**: when the run already has a non-empty pack, overflow items are encoded (state + features) and packed into a native `gift` item; the payload is kept in mod data (`wrapped_gift_<uid>`) and the double-click handler is reattached on load via the `DS_INHERITANCE_WRAPPED_GIFT_TAG` tag. Placement order: back counter → main inventory → trash → outside front counter; if all four are full the gift payload stays queued (`pending_wrapped_gifts`, loose items `pending_loose_items`) and is retried on load/before save/wake/shutter open. Tabbed storage bays (e.g. `hypertech_bay`) accept the pack because the home check now allows any descendant grid of an allowed owner.
+- **Wheelchair Mode (1.2.1)**: `ModConfig` defines `wheelchair_mode` (default false). In `OnNewGameStarted`, when the toggle is on and the perk was not picked, the run's mod data gets `wheelchair_run` and the normal `DeliverInheritance("new game with wheelchair mode", true)` runs. The inheritance gate is now `IsInheritanceAllowed()` (`IsPerkActive() || IsWheelchairRun()`), used by `HasPendingInheritance`, `OnGameLoadedLate`, `OnPeriodicCheck`, `OnGameSaving`, `ReissuePouch`, `EnsureInheritance` and the hard gate in `DeliverInheritance`; `IsPerkActive()` itself still means "the perk is picked" (public API unchanged). Old saves lack the `wheelchair_run` flag, so the toggle never affects them.
 
 ## Verified in game
 
@@ -92,3 +98,4 @@ If the run already owns its own pack when the perk is added, no second pack is c
 - **1.0.3 / 1.0.4**: built and passed the mod scanner (`Refused=False`, no capabilities, 0 findings); rules, button and toggle were tested in game by the user (see `TESTING.zh-CN.md`, section 6).
 - **1.1.0**: adds Spacetime Turbulence Mode (default off), snapshot metadata with old-snapshot fallback, and the native sticky note notice; scanner reports 153 methods / 0 findings; core items verified in game (see `TESTING.zh-CN.md`, section 8).
 - **1.2.0**: non-empty existing-pack overflow is now packed into a Christmas gift box (back counter → main inventory → trash → outside front counter; double-click drops the original items onto the surface; if all four are full it is queued and placed automatically later); loose-item fallback order is main inventory → trash → outside front counter; the Inheritor's Pack can be stored in hypertech bays; scanner reports 171 methods / 0 findings; main paths verified in game, a few items whose conditions are unavailable are listed at the end of `TESTING.zh-CN.md` section 8.
+- **1.2.1**: adds the Wheelchair Mode toggle (default off): the next new game inherits without picking the Inheritor perk (new game writes the `wheelchair_run` flag; new games only, existing saves untouched); renames the former "Automatically grant the Inheritor's Pack" toggle to **"Automatically grant 1 pack per run"** (config key `auto_grant` unchanged); two new localization keys `config_wheelchair_label`, `config_wheelchair_tooltip` (29 keys total); scanner reports 176 methods / 0 findings; **pending in-game verification** (see `TESTING.zh-CN.md` section 9).

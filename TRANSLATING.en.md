@@ -18,7 +18,7 @@ To add a language, copy `en.csv` (or `zh.csv`), rename it to the matching locale
 - every key should have a line; if a language is missing a key it falls back to English (`en.csv`); if `en.csv` is missing it too, the key name itself is shown (not recommended);
 - **do not translate the key names** (the part before the comma), only the text after it.
 
-**The 27 keys to translate:**
+**The 29 keys to translate:**
 
 | Key | Purpose |
 |---|---|
@@ -28,10 +28,12 @@ To add a language, copy `en.csv` (or `zh.csv`), rename it to the matching locale
 | `item_pouch_desc` | Item white description |
 | `tooltip_pouch_rule` | Blue tooltip line on the pack |
 | `tooltip_pouch_how` | Green tooltip line on the pack |
-| `config_auto_grant_label` | Label of the "Automatically grant the Inheritor's Pack" toggle |
-| `config_auto_grant_tooltip` | Tooltip of the "Automatically grant..." toggle |
+| `config_auto_grant_label` | Label of the "Automatically grant 1 pack per run" toggle (formerly "Automatically grant the Inheritor's Pack") |
+| `config_auto_grant_tooltip` | Tooltip of the "Automatically grant 1 pack per run" toggle |
 | `config_turbulence_label` | Label of the "Spacetime Turbulence Mode" toggle |
 | `config_turbulence_tooltip` | Tooltip of "Spacetime Turbulence Mode" |
+| `config_wheelchair_label` | Label of the "Wheelchair Mode" toggle |
+| `config_wheelchair_tooltip` | Tooltip of "Wheelchair Mode" |
 | `settings_button_reissue` | Settings button "Get Another Pack" |
 | `settings_button_reissue_tip` | Hover tooltip of "Get Another Pack" |
 | `settings_status_no_run` | Settings status: no save loaded yet |
@@ -52,6 +54,6 @@ To add a language, copy `en.csv` (or `zh.csv`), rename it to the matching locale
 
 **Notes:**
 
-- The mod display name in `manifest.xml` (fixed bilingual Chinese/English text), the settings section header "继承者包", and a few code fallback strings are fixed text and **do not** change with CSV files; translating the CSV changes only the in-game text for the 27 keys above.
+- The mod display name in `manifest.xml` (fixed bilingual Chinese/English text), the settings section header "继承者包", and a few code fallback strings are fixed text and **do not** change with CSV files; translating the CSV changes only the in-game text for the 29 keys above.
 - To test a translation: put the new CSV in `Mods\DeepSpacePawnshopInheritance\Localization\`, switch the game to that language and restart, then check the new-game perk page, the Inheritor's Pack tooltip, the mod settings window (toggles/button/status texts) and the Spacetime Turbulence Notice for missing glyphs, truncation or overflowing button text.
 - To submit a translation or report missing/misplaced text, send the CSV together with the matching game locale code.

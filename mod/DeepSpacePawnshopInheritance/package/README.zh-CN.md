@@ -2,12 +2,12 @@
 
 > 模组列表显示名：**继承者**（固定中英双语名称）；发放的物品：**继承者包**（Inheritor's Pack）。
 
-适用于**Probably Stolen 1.0.2.x**（当前游戏版本1.0.2.2）。不声明任何能力，扫描器零发现。当前版本**1.2.0**。
+适用于**Probably Stolen 1.0.2.x**（当前游戏版本1.0.2.2）。不声明任何能力，扫描器零发现。当前版本**1.2.1**。
 
 ## 这个Mod做什么
 
 - 新增一只**指定的**小腰包物品「**继承者包**」：外观、大小和属性都沿用原版最小的存储器——普通腰包（`fanny_pack`）（**3×3格**、可装备、战斗中可用），但使用独立物品ID `deepspace_pawnshop_inheritance.pouch`。一只特别的腰包，和普通腰包一样只有3×3格。放什么东西取决于你，不要小看它。
-- **任意存档都能拿到它**：新开一局、或载入任意旧存档时，如果这一局还没有拿到过、也还没有继承过，且设置里的「自动发放继承者包」是开启的（**默认开启**），会自动把一只空的继承者包放进你的随身背包（每局只发一次；删掉、卖掉或被回收后不会自动补发）。
+- **任意存档都能拿到它**：新开一局、或载入任意旧存档时，如果这一局还没有拿到过、也还没有继承过，且设置里的「每局自动发 1 个包」是开启的（**默认开启**），会自动把一只空的继承者包放进你的随身背包（每局只发一次；删掉、卖掉或被回收后不会自动补发）。
 - **它和普通腰包一样可以放进别的地方**：继承者包可以放进其他背包/腰包（`BACKPACK_TAG`）或储藏区/走私仓/暗格（`storage_bay`系列、`smuggler_bay`系列、`dumping_ground_stash`）。它在哪儿不影响继承——继承只在乎它里头有什么。锁箱、储物柜、冰箱、工具箱、机器、枪械槽等特殊容器仍按原版规则拒绝背包。
 - **包里只禁止储物类（背包、储藏区、暗格等）**：
   - 按标签排除包类：`BACKPACK_TAG`、`backpack`、`POUCH_TAG`（腰包、背包、挎包、模块挂包、继承者包自己）；
@@ -23,9 +23,9 @@
 
 ## Mod设置
 
-在游戏「模组」界面的本Mod设置窗口里有三项：
+在游戏「模组」界面的本Mod设置窗口里有四项：
 
-1. **自动发放继承者包**（开关，**默认开启**）：
+1. **每局自动发 1 个包**（开关，**默认开启**；原名「自动发放继承者包」，1.2.1 改名）：
    - 开启：打开没有继承者包且尚未继承过的存档（旧档，或没选特征的新档）时，自动发一只空的继承者包。
    - 关闭：进入**任何存档**都不会再自动发包。通过「继承者」特征进行的正常继承不受影响。
 2. **「再领一次包」按钮**：
@@ -39,6 +39,11 @@
    - 兼容口子：保存时自动采集`PlayerStore.storeReputations`中所有阵营（含其他Mod新增）；自定义声望可用`InheritancePouchApi.RegisterTurbulenceReputationProvider(id, Func<int>)`注册（无需注册已在storeReputations里的阵营）。
    - 真的丢了东西会额外给一张原生便签（postit）「时空乱流告知单」：标题为该名称，正文为“你遭遇了时空乱流，发生了一些意外。时空管理局深表遗憾。”，flavor为“可能是敷衍。”。
    - 种子固定：由上一个档快照的runID / runNumber /槽号/包uniqueId /包内直接堆叠/保存时全部阵营的`factionId+声望`（按factionId排序固定顺序，含其他Mod阵营）哈希得到，不含保存时间；旧快照缺`factionReps`时回退旧8个原版字段（缺省0）。
+4. **轮椅模式**（开关，**默认关闭**，1.2.1）：
+   - 提示：默认关闭。开启后，新开局不选[继承者]特征，也会继承上一个存档的继承者包和物品。
+   - 开启后**下一局新开局**（不选「继承者」特征也行）会照常走完整继承流程：从最近保存的那个存档继承继承者包与全部内容（有上一个档包为空/无包时照样给空包、404便签等原有规则）；乱流模式若同时开着也会照常按新开局结算。
+   - 只在**新开局**时生效：开启的那一刻会在这一局开档时往存档的模组数据里写标记`wheelchair_run`，之后这一局和带「继承者」特征的局一样继续传递继承；**已经存在的旧存档不会被追溯**（开着轮椅模式去读老档不会突然继承）。
+   - 开关不会自动关闭：只要开着，之后每次新开局（没选特征）都会继承；不需要时请自己在设置里关掉。
 
 ## 正常用法
 
@@ -55,7 +60,7 @@
 - **删掉了，但还没保存就退出/读档**：回到上次保存的状态，包还在。
 - **删掉了并保存了，再进这个档**：不会自动再发（自动发放每局只发一次）。
 - **想再要一只**：打开模组设置，点「再领一次包」。只会在当前存档确实没有包时补发一只，不会按一次给一只。
-- **不想再被自动发包**：在模组设置里关掉「自动发放继承者包」。
+- **不想再被自动发包**：在模组设置里关掉「每局自动发 1 个包」。
 
 ## 「上一个档」是哪一局？
 
@@ -108,6 +113,7 @@ InheritancePouchApi.DescribeStatus();        // 诊断字符串
 - **设置与补发（1.0.4）**：`ModConfig`定义`auto_grant`（默认true）；后置修补`ModConfigWindow.Open`，只给本Mod的设置窗口追加「再领一次包」按钮与状态文字。补发逻辑在`InheritanceManager.ReissuePouch`，补发前会在整个商店（含随身/雇佣兵/垃圾箱待回收区/暗格）查找是否已有继承者包，有就拒绝。
 - **已有包时的继承（1.1.0 / 1.2.0）**：`DeliverInheritance`在`alreadyHasPouch`时不再追加第二只包：`GetPackInventory`判断原包是否为空，空则`MergeIntoEmptyPack`用`Expel` + `UncheckedAccept`原样搬入（保留3×3摆放）；非空则`SpillPackItems`把溢出内容打包进圣诞礼盒（`gift`，内容以编码快照存在ModData `wrapped_gift_<uid>`，双击自定义回调拆出原物品）。礼盒和便签优先放后柜台台面（`MoveItemToBackCounter`），放不下按 主仓库（`MoveItemToInventory`，24×10）→ 垃圾箱（`MoveItemToTrash`）→ 外面柜台（`MoveItemToFrontCounter`）整个放下；四处全满时礼盒/单件物品进入 `pending_wrapped_gifts` / `pending_loose_items` 待投放队列，在读档/保存前/醒来/开门时自动重试补放。读档时`OnGameLoadedLate`为带 `DS_INHERITANCE_WRAPPED_GIFT_TAG` 的礼盒重挂双击回调。无东西可继承时给“404！时空错误。无法与上一个时空链接。请不要保存！”便签，已有包时给“请注意查收。 ——by时空管理局”便签（均为原生`postit`）。
 - **其他（1.2.0）**：继承者包可放进超科技储藏区（`hypertech_bay`）等带标签页的储藏区（放行检查改为允许宿主任意后代网格，原版会拒绝`BACKPACK_TAG`）；溢出兜底顺序改为 主仓库 → 垃圾箱 → 外面柜台。
+- **轮椅模式（1.2.1）**：`ModConfig`定义`wheelchair_mode`（默认false）；`OnNewGameStarted`在没选特征但开关开启时把`wheelchair_run`写进这一局的模组数据，再走原有的`DeliverInheritance("new game with wheelchair mode", true)`。继承判定由`IsInheritanceAllowed()`统一给出（`IsPerkActive() || IsWheelchairRun()`），替换了`HasPendingInheritance`、读档`OnGameLoadedLate`、周期检查`OnPeriodicCheck`、保存前`OnGameSaving`、`ReissuePouch`、`EnsureInheritance`与`DeliverInheritance`硬闸门里的特征判断；`IsPerkActive()`本身仍只表示是否选了特征（公开API不变）。旧存档没有`wheelchair_run`标记，所以不受开关影响。
 - **时空乱流（1.1.0）**：`Turbulence.cs`在`SaveManager.DecodeNodes`之前修改快照节点堆叠数量并剔除减到0的堆叠节点；`SlotSnapshot`新增`runID` / `runNumber`、`factionReps`动态列表（`factionId` + `reputation`，保存时采集`PlayerStore.storeReputations`全部阵营+已注册provider，按factionId排序）和旧的8个固定字段作兼容回退；丢失比例由全部阵营声望的等权平均计算（+200=20%、0=40%、-200=60%，向下取整，至少留1件）；种子包含全部阵营id+声望（v3前缀）。仅`newGame=true`的`DeliverInheritance`生效；成功放包后若真的丢了东西，`ModHelper.SpawnItem("postit")`生成告知单。
 - **首次保存空引用修复/词条不重复**：编码前确保`PlayerStore.savedItemFeatureList`存在；解码后先清掉工厂重建的词条再挂回快照里的权威词条列表。
 - **不改存档槽文件**：只通过`ModHelper`的模组数据与文件辅助方法读写自己的数据；快照损坏时自动回退备份。
@@ -125,3 +131,4 @@ InheritancePouchApi.DescribeStatus();        // 诊断字符串
 - **1.0.3 / 1.0.4**：已构建、扫描器自检`Refused=False / 能力空 / 0 发现`；规则、按钮、开关与补给流程已按用户实测记录在`TESTING.zh-CN.md`第6节。
 - **1.1.0**：新增「时空乱流模式」（默认关闭）、旧快照兼容的全阵营声望/稳定种子字段、原生便签「时空乱流告知单」；扫描器153方法/ 0发现；核心项已实机验证（见`TESTING.zh-CN.md`第8节）。
 - **1.2.0**：已有非空包溢出改为打包进圣诞礼盒（放后柜台→主仓库→垃圾箱→外面柜台；双击打开掉回台面；四处全满进待投放队列稍后补放）；溢出兜底顺序改为主仓库→垃圾箱→外面柜台；继承者包可放进超科技储藏区；扫描器171方法/ 0发现；主要路径已实机验证，少数条件不具备的项见`TESTING.zh-CN.md`第8节末尾。
+- **1.2.1**：新增「轮椅模式」开关（默认关闭）：开启后下一局新开局不选「继承者」特征也能走继承流程（新开局写入`wheelchair_run`标记，仅对新开局生效，旧存档不受追溯）；设置里原「自动发放继承者包」开关改名为「**每局自动发 1 个包**」（配置键`auto_grant`不变，英文 Automatically grant 1 pack per run）；新增本地化键`config_wheelchair_label`、`config_wheelchair_tooltip`（共29键）；扫描器176方法/ 0发现；**待实机验证**（`TESTING.zh-CN.md`第9节）。

@@ -1,9 +1,9 @@
 # 「深空当铺：继承者包」实机测试清单
 
-游戏版本：Probably Stolen **1.0.2.2**；Mod版本：**1.2.0**；测试环境：你本机（同时启用48个Mod，其中47个创意工坊+本Mod）。  
+游戏版本：Probably Stolen **1.0.2.2**；当前已安装Mod版本：**1.2.1**（2027-01-01 仅本地构建安装，**待实机验证**，测试单见第 9 节；创意工坊线上仍为 v1.2.0）；测试环境：你本机（同时启用48个Mod，其中47个创意工坊+本Mod）。  
 Steam 创意工坊：**已发布并公开**（物品 ID `3865524584`）https://steamcommunity.com/sharedfiles/filedetails/?id=3865524584
 
-> 当前版本是**v1.2.0**（2026-12-29 晚间测试收尾）：第7节是1.1.0时空乱流复测单，第8节记录 19:00–21:15 的实机结果与尚未测试项（条件暂不具备）；第6节（N1–N5）是1.0.3/1.0.4的复测单。下面第1–5节是1.0.0/1.0.1时期的历史记录，其中“继承腰包”旧名、旧T3/T9规则已被v1.0.3/v1.0.4取代（现在包内只禁储物类；包本身可放进别的背包/储藏区；设置里有自动发放开关和「再领一次包」按钮）。
+> 当前待测版本是**v1.2.1**（2027-01-01 新增「轮椅模式」开关，第 9 节是它的实机测试单）。v1.2.0 的测试记录：第7节是1.1.0时空乱流复测单，第8节记录 19:00–21:15 的实机结果与尚未测试项（条件暂不具备）；第6节（N1–N5）是1.0.3/1.0.4的复测单。下面第1–5节是1.0.0/1.0.1时期的历史记录，其中“继承腰包”旧名、旧T3/T9规则已被v1.0.3/v1.0.4取代（现在包内只禁储物类；包本身可放进别的背包/储藏区；设置里有「每局自动发 1 个包」开关和「再领一次包」按钮）。
 
 ---
 
@@ -308,8 +308,8 @@ bool ok2 = grant != null && grant();
 3. 尝试拖进锁箱/储物柜/工具箱/机器等特殊容器——**预期：按原版规则拒绝**（不能放进这些地方）。
 4. 把继承者包放进另一个包/储藏区后保存，再新档选「继承者」——**预期：继承的是包里装的东西，包在哪儿不影响结算**。
 
-### N4设置开关「自动发放继承者包」
-1. 打开本Mod设置：应看到「自动发放继承者包」开关（**默认开启**）和「再领一次包」按钮。
+### N4设置开关「每局自动发 1 个包」（1.0.4 时叫「自动发放继承者包」，1.2.1 改名）
+1. 打开本Mod设置：应看到「每局自动发 1 个包」开关（**默认开启**）和「再领一次包」按钮。
 2. 复制一份**没有继承者包**的旧档（或新建不带特征的档），把开关**关掉**并点「应用」；确认设置写入`ModData`旁的`ModConfigs/deepspace_pawnshop_inheritance.json`（`auto_grant=false`）。
 3. 进入这个没有包的存档——**预期：不会自动发包**（日志没有`A fresh inheritance pouch was granted...`）。
 4. 重新打开开关、应用并读档/触发早晨或卷帘门——**预期：恢复自动发一只空包**。
@@ -401,3 +401,58 @@ bool ok2 = grant != null && grant();
 6. **礼盒落到垃圾桶的分支**：后柜台/主仓库满但垃圾桶有空时礼盒进垃圾桶（`placed: trash`）未实际触发。
 7. **空包新开局乱流分支**：T3 的空包等价分支未单独测。
 8. **设置窗口构建早期 NRE**：`Player.log` 偶发 `Could not build the reissue button: System.NullReferenceException ... PlayerStore..ctor`（其他 Mod 的 TreeNodeRender 补丁导致），按钮之后仍能正常构建/使用；可后续加保护。
+
+---
+
+## 9. 1.2.1实机测试单：轮椅模式（wheelchair_mode）
+
+> 1.2.1 已构建安装到 `Mods\DeepSpacePawnshopInheritance\`（`manifest.xml` 1.2.1、DLL 66560 字节 SHA-256 `47ED03EB…`）；扫描器 `Refused=False / 176 方法 / 0 发现`。启动后「模组」→本Mod设置窗口应看到 3 个开关 + 1 个按钮：第 1 项「**每局自动发 1 个包**」（默认开启；原名「自动发放继承者包」，1.2.1 改名，配置键 `auto_grant` 不变）、第 2 项「时空乱流模式」（默认关闭）、第 3 项「**轮椅模式**」（**默认关闭**，提示为“默认关闭。开启后，新开局不选[继承者]特征，也会继承上一个存档的继承者包和物品。”）、下方「再领一次包」按钮。
+>
+> **开测前准备**：准备一个“上一个档”S、把要继承的物品（比如 2–3 件不同物品，含一个可堆叠的 5 个以上）放进它的继承者包并 **F5 保存**（确认它是最近保存的档）。建议先把 S 复制一份留底。
+
+### W1 默认关闭：不选特征不继承（回归）
+1. 确认「轮椅模式」保持**关闭**、点应用；`ModConfigs\deepspace_pawnshop_inheritance.json` 里没有 `wheelchair_mode=true`（或为 false）。
+2. 新开局，特征页**什么都不选**进入。
+- **预期**：只得到一只**空**的继承者包（和以前一样），没有从 S 继承任何东西；日志只有 `A fresh inheritance pouch was granted to this save (new game).`，**没有** `Wheelchair mode is on` / `Inheritance delivered (new game with wheelchair mode)` / `Decoded the pouch`。存档模组数据里没有 `wheelchair_run`。
+
+### W2 开启轮椅模式：不选特征也继承（核心）
+1. 设置里打开「**轮椅模式**」并点应用；确认 `ModConfigs\deepspace_pawnshop_inheritance.json` 出现 `wheelchair_mode = true`（以及 `auto_grant`、`turbulence_mode` 仍在）。
+2. 新开局，特征页**什么都不选**（别选「继承者」），进入新档。
+- **预期**：
+  - 背包里出现继承者包，里面**正好**是 S 包里的东西（数量、堆叠、3×3 摆放、词条一致）；
+  - 日志依次出现：
+    ```
+    [继承者]: Wheelchair mode is on: this new game was started without the [Inheritor] perk and will still inherit.
+    [继承者]: Decoded the pouch from save slot <S> (<N> item stack(s), <K> feature(s)) via new game with wheelchair mode.
+    [继承者]: Inheritance delivered (new game with wheelchair mode): from_snapshot, sourceSlot=<S>, carrierUid=<X>, deliveredUid=<X>.
+    ```
+  - 新档里没有「继承者」特征（角色没有因此多出特征），只在模组数据里有 `wheelchair_run=true`。
+  - 悬停包确认名称/提示正常、估值=包内物品价值。
+3. 在新档里调整包内容后 **F5 保存**：日志应为 `Saved pouch snapshot for slot <M>: ...`，之后不带特征再开一局（开关仍开）应继承新档里的内容（`sourceSlot=<M>`）——验证轮椅模式局能继续传递。
+
+### W3 轮椅模式局的后续行为（每局只结算一次 + 存档持久化）
+1. 在 W2 新档里保存后**退出到主菜单再载入该档**。
+- **预期**：不会再多出一只包、没有新的 `Inheritance delivered` / `Decoded`；`describe_status`（或其他Mod读取）里 `wheelchairRun=True; inherited=True; pending=False`。
+2. 在这个档里继续玩到第二天醒来/开关卷帘门/再保存几次。
+- **预期**：无重复发放；包还在原地。
+3. 保存这个档（作为“上一个档”S2），然后**关掉轮椅模式**、新开一局不选特征。
+- **预期**：恢复成只发**空**包（`A fresh inheritance pouch was granted to this save (new game).`），**不继承** S2——验证开关关闭即恢复原行为；而 S2 本身（轮椅模式局）不受影响。
+
+### W4 不追溯旧存档
+1. 打开「轮椅模式」；载入一个**以前保存过、没有「继承者」特征、也没有 `wheelchair_run` 标记**的旧档副本（最好它自己已经有一只包；不要用主力档）。
+- **预期**：行为不变——没有 `Wheelchair mode is on` / `Inheritance delivered (new game with wheelchair mode)`；不会因为它空着就从别的档搬东西进来；也不会多出一只包或 404 便签（如以前会发空包则照常只发空包）。
+2. 同一开关下，用「再领一次包」按钮：没有包时仍只补一只**空**包（日志 `A replacement inheritance pouch was granted (settings button)`，不走 pending inheritance）。
+
+### W5 组合：轮椅模式 + 时空乱流模式
+1. 两个开关都打开；新开局不选特征。
+- **预期**：照常继承 S，且按新开局规则结算乱流——日志出现 `Turbulence: ...`（`seed=0x...`、`lost=[...]`），真的丢了东西会给「时空乱流告知单」；再开一局结果（seed/丢失物品）一致。
+
+### W6 组合：轮椅模式 + 自动发放关闭 / 选特征
+1. 关掉「每局自动发 1 个包」（原名「自动发放继承者包」），开着「轮椅模式」，新开局不选特征。
+- **预期**：照常继承 S（不受 `auto_grant` 影响）；不会因为自动发放关闭而少东西。
+2. 开着「轮椅模式」，新开局**同时选中「继承者」特征**。
+- **预期**：走正常有特征的新开局继承，日志是 `Inheritance delivered (new game with starting perk): ...`（不是 wheelchair 版本），不会多出一只包。
+3. （可选）上一个档无包/空包时开轮椅模式新开局：按原规则得到空包 + 404 便签（`Inheritance delivered (new game with wheelchair mode): fresh_empty ...`、`Notice note granted (nothing-happened, postit)`）。
+
+### 日志排查关键词
+`Wheelchair mode is on`、`new game with wheelchair mode`、`not the starting perk and this run was not started with wheelchair mode`（应只在 W3/W4 这类本不该继承的路径出现）、`wheelchair_run`（存档模组数据键）、`Could not register the mod settings`（设置注册失败）。

@@ -1,7 +1,7 @@
 # Inheritor (Deep Space Pawnshop: Inheritor's Pack)
 
 Game version: **Probably Stolen 1.0.2.x** (currently 1.0.2.2)  
-Mod version: **1.2.0**  
+Mod version: **1.2.1**  
 Steam Workshop page: https://steamcommunity.com/sharedfiles/filedetails/?id=3865524584  
 Declares no special capabilities; passes the official mod scanner with zero findings.  
 This mod was made with AI assistance.
@@ -52,9 +52,9 @@ You can then repeat the loop: adjust the pack in the new save → save → start
 
 ### 1.4 Mod settings
 
-Open this mod's settings window from the game's **Mods** menu. It contains three controls:
+Open this mod's settings window from the game's **Mods** menu. It contains four controls:
 
-1. **Automatically grant the Inheritor's Pack** (toggle, **on by default**)
+1. **Automatically grant 1 pack per run** (toggle, **on by default**; formerly "Automatically grant the Inheritor's Pack", renamed in 1.2.1)
    - On: entering a save that has no Inheritor's Pack and has not inherited yet (an old save, or a new game without the perk) grants one empty Inheritor's Pack automatically.
    - Off: **no save receives an automatic empty pack**. Normal inheritance through the **Inheritor** perk is unaffected.
 2. **Get Another Pack** (button)
@@ -62,10 +62,15 @@ Open this mod's settings window from the game's **Mods** menu. It contains three
    - If the current save **already has one**, it only reports "This save already has an Inheritor's Pack; no extra pack was granted." and does not grant another one.
 3. **Spacetime Turbulence Mode (Beta)** (toggle, **off by default**, advanced mode, costs no perk points)
    - Toggle tooltip: **"Items in the Inheritor's Pack in a new game may be lost. At least one will always be kept."**
-   - When on: only when a **new game** with the **Inheritor** perk inherits the previous save's pack, the number of items in the pack is randomly reduced based on the **average reputation of all factions** at the previous save's time (vanilla factions plus factions added by other mods; every faction gets one equal vote); higher average reputation means less loss: about 20% at +200, 40% at 0, and 60% at -200.
+   - When on: only when a **new game** inherits (with the **Inheritor** perk or via Wheelchair Mode), the number of items in the pack is randomly reduced based on the **average reputation of all factions** at the previous save's time (vanilla factions plus factions added by other mods; every faction gets one equal vote); higher average reputation means less loss: about 20% at +200, 40% at 0, and 60% at -200.
    - No matter what, **at least one item unit is always kept**.
    - If anything is actually lost, you receive the **Spacetime Turbulence Notice**.
    - When off, 100% nothing is lost.
+4. **★ New in this update: Wheelchair Mode** (toggle, **off by default**, new in 1.2.1)
+   - Toggle tooltip: **"Default: off. When on, a new game inherits the Inheritor's Pack and its contents from the previous save even if the [Inheritor] perk is not picked."**
+   - When on: the **next new game** inherits even without picking the **Inheritor** perk — it runs the full inheritance flow and brings over the Inheritor's Pack and everything inside it from the most recently saved save (the empty-pack / note rules when the previous save has no pack or an empty pack are unchanged; if Spacetime Turbulence Mode is also on, it applies to this new-game inheritance as usual).
+   - Only affects **new games**: when the run starts it gets a `wheelchair_run` flag in its save, and from then on behaves like a perk-active run for inheritance and carrying the pack forward. **Existing saves are not retroactively affected** (loading an old save with the toggle on does not suddenly inherit).
+   - The toggle **does not turn itself off**: while it stays on, every new game started without the perk inherits. Turn it off in the settings when you no longer want it.
 
 ### 1.5 Which save is "the previous save"?
 
@@ -86,7 +91,7 @@ This mod includes Chinese and English in-game text, and follows the game languag
 
 ### Q1: After installing the mod, what happens when I load an old save or start a new game?
 
-- When loading a save that has **no Inheritor's Pack and has not inherited yet**, if **Automatically grant the Inheritor's Pack** is on, one **empty Inheritor's Pack** is placed in your inventory.
+- When loading a save that has **no Inheritor's Pack and has not inherited yet**, if **Automatically grant 1 pack per run** is on, one **empty Inheritor's Pack** is placed in your inventory.
 - Starting a new game **without the Inheritor perk**: you receive one empty Inheritor's Pack and inherit nothing from the previous save.
 - Starting a new game **with the Inheritor perk**: you receive the previous save's Inheritor's Pack and its contents; if the previous save has no pack, you receive a fresh empty pack.
 - Automatic granting happens **only once per save** (the game remembers that this run already received one).
@@ -112,7 +117,7 @@ Open this mod's settings and click **Get Another Pack**.
 
 The replacement becomes this run's pack going forward, and the game treats this run as already inherited so a later perk or another mod's inheritance cannot add a second pack.
 
-### Q5: What does the "Automatically grant the Inheritor's Pack" toggle do? Is it on by default?
+### Q5: What does the "Automatically grant 1 pack per run" toggle do? Is it on by default?
 
 **It is on by default.** It controls only one thing: automatically granting an empty pack when there is no inheritance.
 
@@ -177,7 +182,7 @@ No. Inheritance only **copies** the pack and contents as of the previous save in
 
 ### Q13: If I start a new game without the "Inheritor" perk, can it inherit from the previous save? What do I get?
 
-**It cannot inherit contents.** If **Automatically grant the Inheritor's Pack** is on, the new save only receives one **empty Inheritor's Pack** with nothing from the previous save; automatic granting is still once per run.
+**It cannot inherit contents.** If **Automatically grant 1 pack per run** is on, the new save only receives one **empty Inheritor's Pack** with nothing from the previous save; automatic granting is still once per run.
 
 ### Q14: What is inside the automatically granted Inheritor's Pack? Is it empty?
 
@@ -258,11 +263,11 @@ This mod decides whether something is a storage item in two ways: it is marked a
 
 **Inheritor** is the name of **this mod in the Mods list** and also the name of the starting perk; the **Inheritor's Pack** is the **item** granted by this mod. The names are similar, but one is the mod/perk and the other is a specific item.
 
-### Q34: If I turn off "Automatically grant the Inheritor's Pack", will my existing pack be taken away or stop working?
+### Q34: If I turn off "Automatically grant 1 pack per run", will my existing pack be taken away or stop working?
 
 No. The toggle only controls whether future empty packs are granted automatically; your existing Inheritor's Pack, its contents, inheritance and the **Get Another Pack** button all keep working as usual.
 
-### Q35: If "Automatically grant the Inheritor's Pack" is off, can a new game with the "Inheritor" perk still inherit from the previous save?
+### Q35: If "Automatically grant 1 pack per run" is off, can a new game with the "Inheritor" perk still inherit from the previous save?
 
 Yes. The toggle only controls automatic empty-pack grants, not normal inheritance through the **Inheritor** perk; a new game with **Inheritor** selected still inherits the previous save's pack and contents as usual.
 
@@ -389,7 +394,7 @@ Pa's own panel also says: this is only an automatic fallback to vanilla so mod f
 ### Q50: Where is the config file? How do I restore defaults?
 
 - `ModConfigs\deepspace_pawnshop_inheritance.json` is only created after you change a setting.
-- **Automatically grant the Inheritor's Pack** is on by default; clicking **Reset** and then **Apply** in the settings window also restores defaults.
+- **Automatically grant 1 pack per run** is on by default; clicking **Reset** and then **Apply** in the settings window also restores defaults.
 - The inheritance record file lives in `ModData\deepspace_pawnshop_inheritance\inheritance_snapshots.dat` (with a `.bak.dat` backup).
 
 ### Q51: Where are the logs?
@@ -407,6 +412,23 @@ This mod is listed as **Inheritor**; its log lines start with `[继承者]:`; th
 - The outside front counter itself is a fixed 18×4 grid; the game's "pages" only exist in the customer negotiation/stock-ahead UI as temporary pages that are cleared when the customer changes or you leave, so they cannot be used as long-term storage.
 - If the back counter, main inventory, trash and outside front counter are **all full**, the gift box (or an individual loose item/note) is never discarded: it is kept in this mod's ModData queue instead. It is retried automatically on load, before saving, when waking up for a new day, and when the shutter opens; as soon as space exists it is placed at the first available spot in the order back counter → main inventory → trash → outside front counter. The log records `queued ... deferred gift box` / `Placed deferred wrapped inheritance gift`.
 
+### Q53: What is "Wheelchair Mode" in the mod settings?
+
+It is an **assist-mode toggle** added in 1.2.1, **off by default**. When it is on, the next **new game** inherits the previous save's Inheritor's Pack and everything inside it even if the **Inheritor** perk was not picked — exactly like a new game with the perk (it inherits from the most recently saved slot with all contents/features; if Spacetime Turbulence Mode is also on, it is resolved as a new-game inheritance as usual).
+
+- **New games only**: turning the toggle on and loading an existing save changes nothing for that save. Only **new games** started afterwards get the "wheelchair run" flag (`wheelchair_run` in the save's mod data) and carry the pack forward like a perk run.
+- **It does not turn itself off**: while the toggle stays on, every new game started without the perk inherits. If you only want it for one run, turn it off afterwards.
+- **Independent of the auto-grant toggle**: the inheritance still works with "Automatically grant 1 pack per run" turned off.
+- The log shows `Wheelchair mode is on: this new game was started without the [Inheritor] perk and will still inherit.` and `Inheritance delivered (new game with wheelchair mode): from_snapshot, sourceSlot=...`.
+- If you also pick the **Inheritor** perk in a new game with Wheelchair Mode on, it is handled as a normal new-game inheritance; no extra pack is added.
+
+### Q54: How is "the next run" counted in Wheelchair Mode? What happens if I load an old save after turning it on?
+
+- The toggle is only read the moment a **new game starts**: if it is on at that moment and the **Inheritor** perk was not picked, the run is flagged with `wheelchair_run` and immediately inherits the previous save's pack.
+- After that, loading, saving or waking up next morning in that run keeps working like a perk run (inheritance resolves only once; no second pack is ever spawned).
+- **Loading an existing save** after turning the toggle on: those saves have no `wheelchair_run` flag, so their behavior is completely unchanged (no retroactive inheritance; empty packs are still granted as before).
+- Turning the toggle off: runs that already inherited under Wheelchair Mode are unaffected (their flag is stored in the save); **new games** started afterwards go back to "no perk, no inheritance, empty pack only".
+
 ---
 
 ## 3. For mod authors: integration API
@@ -417,7 +439,7 @@ Other mods can reference `DeepSpacePawnshopInheritance.InheritancePouchApi`, or 
 |---|---|---|
 | `is_perk_active` | `Func<bool>` | Whether the current run has the Inheritor perk |
 | `has_inherited` | `Func<bool>` | Whether inheritance has been resolved in the current run |
-| `has_pending_inheritance` | `Func<bool>` | Perk active and inheritance still pending |
+| `has_pending_inheritance` | `Func<bool>` | Perk active (or a wheelchair-mode run) and inheritance still pending |
 | `grant_perk` | `Func<bool>` | Add the perk to the current run |
 | `deliver_inheritance` | `Func<bool>` | Resolve the inheritance immediately |
 | `grant_perk_and_inherit` | `Func<bool>` | Add the perk and resolve the inheritance immediately |
@@ -448,7 +470,7 @@ Without a hard DLL reference: `ModHelper.Lookup<Action<string, Func<int>>>("deep
 
 ### For translators: adding other languages (CSV localization)
 
-This mod supports adding other languages through CSV files. The full guide (file naming rules, CSV format, the 27 keys and their purpose, notes and testing steps) is kept as a separate document: [`TRANSLATING.en.md`](TRANSLATING.en.md) (GitHub: https://github.com/yayayoungy/probably-stolen-inheritor/blob/main/TRANSLATING.en.md).
+This mod supports adding other languages through CSV files. The full guide (file naming rules, CSV format, the 29 keys and their purpose, notes and testing steps) is kept as a separate document: [`TRANSLATING.en.md`](TRANSLATING.en.md) (GitHub: https://github.com/yayayoungy/probably-stolen-inheritor/blob/main/TRANSLATING.en.md).
 
 ---
 

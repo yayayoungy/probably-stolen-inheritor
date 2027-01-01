@@ -18,7 +18,7 @@
 - 每个键都要有一行；某种语言缺某个键时会自动回退显示英文（`en.csv`）；如果`en.csv`也缺这个键，就会直接显示键名本身（不建议）；
 - **不要翻译键名**（逗号前面的部分），只翻译逗号后面的文本。
 
-**需要翻译的27个键：**
+**需要翻译的29个键：**
 
 | 键名 | 用途 |
 |---|---|
@@ -28,10 +28,12 @@
 | `item_pouch_desc` | 物品白色说明 |
 | `tooltip_pouch_rule` | 物品提示框蓝色那行 |
 | `tooltip_pouch_how` | 物品提示框绿色那行 |
-| `config_auto_grant_label` | 设置开关「自动发放继承者包」的标签 |
-| `config_auto_grant_tooltip` | 「自动发放继承者包」的提示文字 |
+| `config_auto_grant_label` | 设置开关「每局自动发 1 个包」的标签（原名「自动发放继承者包」） |
+| `config_auto_grant_tooltip` | 「每局自动发 1 个包」的提示文字 |
 | `config_turbulence_label` | 设置开关「时空乱流模式」的标签 |
 | `config_turbulence_tooltip` | 「时空乱流模式」的提示文字 |
+| `config_wheelchair_label` | 设置开关「轮椅模式」的标签 |
+| `config_wheelchair_tooltip` | 「轮椅模式」的提示文字 |
 | `settings_button_reissue` | 设置窗口按钮「再领一次包」 |
 | `settings_button_reissue_tip` | 「再领一次包」按钮的悬停提示 |
 | `settings_status_no_run` | 设置窗口状态文字：还没进入存档 |
@@ -52,6 +54,6 @@
 
 **注意：**
 
-- `manifest.xml`里的Mod显示名（固定中英双语）、设置窗口的分组标题「继承者包」、以及代码里极少数兜底文案是固定文本，**不会**跟着CSV改变；翻译CSV只会改变上面这27个键对应的游戏内文字。
+- `manifest.xml`里的Mod显示名（固定中英双语）、设置窗口的分组标题「继承者包」、以及代码里极少数兜底文案是固定文本，**不会**跟着CSV改变；翻译CSV只会改变上面这29个键对应的游戏内文字。
 - 翻译后自测：把新CSV放进`Mods\DeepSpacePawnshopInheritance\Localization\`，切换对应游戏语言并重启，依次检查新游戏特征页、继承者包提示框、Mod设置窗口（含开关/按钮/状态文字）、时空乱流告知单是否正常显示，没有缺字、截断或按钮文字溢出。
 - 想提交翻译或反馈漏翻/错位，把CSV文件和对应游戏语言代码一起发来即可。

@@ -5,11 +5,16 @@ namespace DeepSpacePawnshopInheritance
 {
     /// <summary>
     /// Mod settings (shown in the game's mod configuration window):
-    ///  - one toggle, "auto grant" (default on): whether saves without the inheritance get an empty
+    ///  - one toggle, "auto grant" (default on; shown as "每局自动发 1 个包"): whether saves without the
+    ///    inheritance get an empty
     ///    Inheritor's Pack automatically;
     ///  - one toggle, "spacetime turbulence mode" (default off): when on, the inherited pack's item
     ///    stacks in a NEW GAME are randomly reduced based on the equal-weight average of all 8 faction
     ///    reputations captured at the previous save (at least one item unit always remains);
+    ///  - one toggle, "wheelchair mode" (default off): when on, the next NEW GAME inherits the previous
+    ///    save's pack even if the [Inheritor] starting perk was not picked (the new run is marked with
+    ///    the "wheelchair_run" mod data flag so the rest of the inheritance pipeline treats it like a
+    ///    perk-active run);
     ///  - one action button, "Get Another Pack" (再领一次包): manually grants ONE replacement pack when
     ///    the current save has none (for example after it was deleted or recycled), and never adds a
     ///    second pack when one already exists.
@@ -18,11 +23,13 @@ namespace DeepSpacePawnshopInheritance
     {
         public const string KeyAutoGrant = "auto_grant";
         public const string KeyTurbulenceMode = "turbulence_mode";
+        public const string KeyWheelchairMode = "wheelchair_mode";
         public const string ReissueButtonId = "ds_inheritance_reissue";
         public const string ReissueStatusId = "ds_inheritance_reissue_status";
 
         private static ConfigEntry<bool> autoGrantEntry;
         private static ConfigEntry<bool> turbulenceEntry;
+        private static ConfigEntry<bool> wheelchairEntry;
         private static bool initialized;
 
         public static void Init()
@@ -39,7 +46,7 @@ namespace DeepSpacePawnshopInheritance
                     KeyAutoGrant,
                     true,
                     "继承者包",
-                    delegate { return Loc("config_auto_grant_label", "自动发放继承者包"); },
+                    delegate { return Loc("config_auto_grant_label", "每局自动发 1 个包"); },
                     delegate { return Loc("config_auto_grant_tooltip", "默认开启。关闭后，进入任何存档都不会再自动发放继承者包。"); });
                 turbulenceEntry = config.Define(
                     KeyTurbulenceMode,
@@ -47,6 +54,12 @@ namespace DeepSpacePawnshopInheritance
                     "继承者包",
                     delegate { return Loc("config_turbulence_label", "时空乱流模式"); },
                     delegate { return Loc("config_turbulence_tooltip", "新开局继承者包内的物品也许会丢失。但至少会保留一件。"); });
+                wheelchairEntry = config.Define(
+                    KeyWheelchairMode,
+                    false,
+                    "继承者包",
+                    delegate { return Loc("config_wheelchair_label", "轮椅模式"); },
+                    delegate { return Loc("config_wheelchair_tooltip", "默认关闭。开启后，新开局不选[继承者]特征，也会继承上一个存档的继承者包和物品。"); });
             }
             catch (Exception ex)
             {
@@ -67,6 +80,15 @@ namespace DeepSpacePawnshopInheritance
         public static bool TurbulenceModeEnabled
         {
             get { return turbulenceEntry != null && turbulenceEntry.Value; }
+        }
+
+        /// <summary>
+        /// True when "wheelchair mode" is enabled in the mod settings (default off): the next new game
+        /// inherits the previous save's pack even without picking the [Inheritor] starting perk.
+        /// </summary>
+        public static bool WheelchairModeEnabled
+        {
+            get { return wheelchairEntry != null && wheelchairEntry.Value; }
         }
 
         /// <summary>
