@@ -3,7 +3,7 @@
 > 命名：Mod列表显示名为**「继承者」**（`manifest.xml`的`<Name>继承者 Inheritor</Name>`，固定中英双语），它发放的物品名为**「继承者包」**（Inheritor's Pack）；日志前缀随之变为`[继承者]:`。
 
 > 最后更新：2027-01-01  
-> 当前版本：**v1.2.1**（2027-01-01 新增设置项「轮椅模式」，已构建并安装到游戏、扫描器自检通过；**尚未实机验证、尚未上传创意工坊**——创意工坊上仍是 v1.2.0；实机测试单见 `TESTING.zh-CN.md` 第 9 节）  
+> 当前版本：**v1.2.1**（2027-01-01：新增设置项「轮椅模式」、设置项改名「每局自动发 1 个包」；已构建并安装到游戏、扫描器自检通过；**2027-01-01 14:11 已上传更新到 Steam 创意工坊同一公开物品** 3865524584（file_size=759395）；GitHub 已推送 commit `5637750`；**轮椅模式/改名的新功能仍待用户进游戏实机验证**，测试单见 `TESTING.zh-CN.md` 第 9 节）  
 > 上一发布版本：v1.2.0（2026-12-29 晚间测试收尾，已发布到 Steam 创意工坊并公开；剩余条件不具备的待测项记在 `TESTING.zh-CN.md` 第 8 节）  
 > Steam 创意工坊：[继承者 Inheritor（物品 ID 3865524584）](https://steamcommunity.com/sharedfiles/filedetails/?id=3865524584)（`visibility=0` 公开）  
 > 适用游戏：Probably Stolen **1.0.2.x**（当前1.0.2.2）
@@ -22,14 +22,14 @@
   - `Localization/{zh,en}.csv`（各29键）、`Textures/Items/pouch_perk_icon.png`、`preview.png`、`README*.md`
 - 官方扫描器自检（`tools\scanharness`，v1.2.1）：`Refused=False`、能力空、`MethodsScanned=176`、`Findings=0 / HardFlags=0 / Pending=0`
 - 游戏内日志：`Harmony: 5 method(s) patched`（6个Harmony补丁类，其中两个补丁挂在同一个方法`MayHaveValidInventorySlot`上）——v1.2.1 没有新增补丁类
-- **已发布 Steam 创意工坊（公开，2026-12-29 复核；当前线上为 v1.2.0，v1.2.1 尚未上传）**：
+- **已发布 Steam 创意工坊（公开，当前线上 v1.2.1）**：
   - 物品 ID：`3865524584`；标题：`继承者 Inheritor`；`visibility=0`（公开）
   - 物品页：https://steamcommunity.com/sharedfiles/filedetails/?id=3865524584
-  - Steam Web API `ISteamRemoteStorage/GetPublishedFileDetails` 复核（2026-12-29 21:26 更新 v1.2.0 后）：`result=1`；`time_created=2026-12-29 10:12:07`、`time_updated=2026-12-29 21:26:36`（本地时间）；`file_size=757375` 字节（含新 DLL、manifest 与新说明）；页面显示 v1.2.0 中英文说明与 GitHub 链接
-  - 发布用本地文件：`E:\opencode\ps-deepspace-pawnshop-release\`（`workshop\workshop.vdf` 已写入 `publishedfileid=3865524584` 与 `visibility=0`；`workshop\DeepSpacePawnshopInheritance\` 为上传内容；`DeepSpacePawnshopInheritance-v1.2.0.zip` 731397 字节）
-  - 后续更新同一物品：改 `workshop.vdf` 的 `changenote`（需要时先 bump `manifest.xml` 的 `ModVersion`）后用 `C:\steamcmd\steamcmd.exe +login <Steam账号> +workshop_build_item <workshop.vdf路径> +quit` 上传，或双击 `workshop\upload_workshop_public.bat`；**不要把 `publishedfileid` 改回 0**，否则会新建物品
+  - Steam Web API `ISteamRemoteStorage/GetPublishedFileDetails` 复核（2027-01-01 14:11 更新 v1.2.1 后）：`result=1`；`time_created=2026-12-29 10:12:07`、`time_updated=2027-01-01 14:11:55`（本地时间）；`file_size=759395` 字节；`workshop_log.txt`：`Uploaded new content ( ManifestID 7917839995182686783 ) for item 3865524584`、`Upload finished for workshop item 3865524584 : OK`。说明为 v1.2.1（功能段按用户文案重写，含「★ 更新新增模式：轮椅模式」、英文同步、版本号 v1.2.1），`changenote` 为 v1.2.1 中英说明
+  - 发布用本地文件：`E:\opencode\ps-deepspace-pawnshop-release\`（`workshop\workshop.vdf` 已写入 `publishedfileid=3865524584` 与 `visibility=0`；`workshop\DeepSpacePawnshopInheritance\` 与 `DeepSpacePawnshopInheritance\` 均为 1.2.1 内容；`DeepSpacePawnshopInheritance-v1.2.1.zip` 733603 字节）
+  - 后续更新同一物品：改 `workshop.vdf` 的 `changenote`（需要时先 bump `manifest.xml` 的 `ModVersion`）后用 `C:\steamcmd\steamcmd.exe +login bluemiyaki +workshop_build_item <workshop.vdf路径> +quit` 上传（steamcmd 已缓存凭据），或双击 `workshop\upload_workshop_public.bat`；**不要把 `publishedfileid` 改回 0**，否则会新建物品。注意 VDF 的 description/changenote 里不能出现英文双引号（`\"` 也不行，会导致 `KeyValues Error` 解析失败，v1.2.1 实测踩过）
 - 测试存档（槽11、16–21等）和`ModData\deepspace_pawnshop_inheritance\`测试快照仍在，由用户决定何时清理
-- 本地 GitHub 仓库 `https://github.com/yayayoungy/probably-stolen-inheritor` 已公开（v1.2.0 文档/源码更新见提交记录）
+- 本地 GitHub 仓库 `https://github.com/yayayoungy/probably-stolen-inheritor` 已公开；v1.2.1 已提交并推送（`5637750` v1.2.1: 新增轮椅模式开关；设置项改名「每局自动发 1 个包」；同次推送也带上了之前本地领先的 `aa61ed6`、`0d1cfa6` 两个提交）
 
 ---
 
@@ -92,7 +92,7 @@
 - **1.0.4**：新增`ModConfig`开关「自动发放继承者包」（默认开；1.2.1 改名「每局自动发 1 个包」）与设置窗口按钮「再领一次包」（`ModSettings.cs` + `ModConfigWindowOpenPatch`，单包查重）；新增`UnityEngine.TextRenderingModule`引用（`TextAnchor`）。
 - **1.1.0**：新增「时空乱流模式」开关（默认关）、`Turbulence.cs`（固定种子/全阵营等权平均声望比例/堆叠减量/至少留1件）、`SlotSnapshot`新字段`runID`/`runNumber`、动态`factionReps`列表（含Mod阵营）及旧8个固定字段兼容回退、原生`postit`告知单（标题「时空乱流告知单」，正文“你遭遇了时空乱流，发生了一些意外。时空管理局深表遗憾。”，flavor“可能是敷衍。”）；英文标题Spacetime Turbulence Notice /正文... Probably perfunctory.。**2026-12-29 已发布到 Steam 创意工坊（物品 ID 3865524584，公开）。**
 - **1.2.0**：已有非空包溢出改为圣诞礼盒（自定义双击打开，内容存 ModData，读档重挂回调）；礼盒与便签落点 后柜台→主仓库→垃圾桶→外面柜台；四处全满进待投放队列稍后自动补放；溢出兜底顺序改 主仓库→垃圾桶→外面柜台；继承者包可放进超科技储藏区等带标签页储藏区。**2026-12-29 21:26 已更新到 Steam 创意工坊同一物品（file_size=757375，visibility=0）。**
-- **1.2.1（2027-01-01，本地已构建安装，未上传创意工坊、未实机验证）**：新增「轮椅模式」设置开关（默认关，`wheelchair_mode`）：开启后下一局新开局不选「继承者」特征也能走继承流程；仅对新开局生效（新开局写`wheelchair_run`标记，旧存档不追溯）；开关不自动关闭。`ModSettings.cs`新增`KeyWheelchairMode`/`WheelchairModeEnabled`；`InheritanceManager.cs`新增`KeyWheelchairRun`、`IsWheelchairRun()`、`IsInheritanceAllowed()`并替换各处继承判定；新增`config_wheelchair_label`/`config_wheelchair_tooltip`（CSV共29键）；`manifest.xml`版本1.2.1并补了一句轮椅模式说明；扫描器176方法/ 0发现。同日把原「自动发放继承者包」开关显示名改为「每局自动发 1 个包」（`config_auto_grant_label` 中/英与代码兜底同步改，英文 Automatically grant 1 pack per run；配置键`auto_grant`、行为均不变）。
+- **1.2.1（2027-01-01，已构建安装、已上传创意工坊同一物品并推送 GitHub；新功能待实机验证）**：新增「轮椅模式」设置开关（默认关，`wheelchair_mode`）：开启后下一局新开局不选「继承者」特征也能走继承流程；仅对新开局生效（新开局写`wheelchair_run`标记，旧存档不追溯）；开关不自动关闭。`ModSettings.cs`新增`KeyWheelchairMode`/`WheelchairModeEnabled`；`InheritanceManager.cs`新增`KeyWheelchairRun`、`IsWheelchairRun()`、`IsInheritanceAllowed()`并替换各处继承判定；新增`config_wheelchair_label`/`config_wheelchair_tooltip`（CSV共29键）；`manifest.xml`版本1.2.1并补了一句轮椅模式说明；扫描器176方法/ 0发现。同日把原「自动发放继承者包」开关显示名改为「每局自动发 1 个包」（`config_auto_grant_label` 中/英与代码兜底同步改，英文 Automatically grant 1 pack per run；配置键`auto_grant`、行为均不变）。
 
 ---
 

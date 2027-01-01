@@ -77,9 +77,11 @@ E:\opencode\tools\dotnet\dotnet.exe .\tools\scanharness\bin\Release\net8.0\scanh
 - **解码**：`SaveManager.DecodeNodes` →逐项执行游戏读档时的后置加载步骤→重分配`uniqueId` →反序列化`ItemFeature`并把`parentItemUniqueId`重映射挂回物品→ `ModHelper.MoveItemToInventory`。
 - **能力为空**：没有`System.IO`、没有带路径/双字符串的ES3调用（`ES3.Serialize/Deserialize`是纯内存调用，字符串参数个数为0，不在扫描器的files规则里）；官方扫描器实测`Refused=False / Capabilities 空 / Findings 0`。
 
-## 当前状态（2027-01-01，v1.2.1 已构建并安装到本地游戏，待实机验证；创意工坊线上为 v1.2.0）
+## 当前状态（2027-01-01 14:11，v1.2.1 已发布到 Steam 创意工坊（公开，同一物品 3865524584），并已推送 GitHub `5637750`；轮椅模式新功能待用户实机验证）
 
-- **v1.2.1新增（仅本地）**：设置里新增第 4 项「**轮椅模式**」开关（`wheelchair_mode`，默认关闭）。开启后**下一局新开局**即使不选「继承者」特征也会照常走继承流程：`OnNewGameStarted`在没选特征且开关开启时把`wheelchair_run=true`写进这一局的模组数据，再按原有新开局继承`DeliverInheritance("new game with wheelchair mode", true)`；继承判定统一改为`IsInheritanceAllowed()` = `IsPerkActive() || IsWheelchairRun()`（`IsPerkActive()`仍只表示特征）。只对新开局生效，开启后读旧档不追溯继承；开关不自动关闭（开着就一直生效，需要时手动关）。CSV 新增`config_wheelchair_label`/`config_wheelchair_tooltip`（共29键）；`manifest.xml` 1.2.1；扫描器`176方法 / 0发现`。**待实机测试**：见`TESTING.zh-CN.md`第9节 W1–W6；**尚未上传创意工坊**。
+- **v1.2.1新增**：设置里新增第 4 项「**轮椅模式**」开关（`wheelchair_mode`，默认关闭）。开启后**下一局新开局**即使不选「继承者」特征也会照常走继承流程：`OnNewGameStarted`在没选特征且开关开启时把`wheelchair_run=true`写进这一局的模组数据，再按原有新开局继承`DeliverInheritance("new game with wheelchair mode", true)`；继承判定统一改为`IsInheritanceAllowed()` = `IsPerkActive() || IsWheelchairRun()`（`IsPerkActive()`仍只表示特征）。只对新开局生效，开启后读旧档不追溯继承；开关不自动关闭（开着就一直生效，需要时手动关）。CSV 新增`config_wheelchair_label`/`config_wheelchair_tooltip`（共29键）；`manifest.xml` 1.2.1；扫描器`176方法 / 0发现`。
+- **v1.2.1改名/文案**：设置里原「自动发放继承者包」开关显示名改为「**每局自动发 1 个包**」（`config_auto_grant_label` 中英与代码兜底同步改，英文 `Automatically grant 1 pack per run`，配置键 `auto_grant` 与行为不变）；轮椅模式提示措辞定为“默认关闭。开启后，新开局不选[继承者]特征，也会继承上一个存档的继承者包和物品。”；创意工坊说明 v1.2.1（功能段按用户文案重写 +「★ 更新新增模式：轮椅模式」+英文同步），`changenote` v1.2.1。
+- **发布状态**：Steam API 复核 `result=1`、`visibility=0`、`file_size=759395`、`time_updated=2027-01-01 14:11:55`（ManifestID 7917839995182686783）。发布目录 `E:\opencode\ps-deepspace-pawnshop-release\`：`DeepSpacePawnshopInheritance-v1.2.1.zip`（733603 字节）、`DeepSpacePawnshopInheritance\` 与 `workshop\DeepSpacePawnshopInheritance\` 已同步为 1.2.1（DLL 66560 字节 `47ED03EB…`）。GitHub `main` 已推送 `5637750`。**待实机测试**：见`TESTING.zh-CN.md`第9节 W1–W6。
 
 ## 发布状态（2026-12-29 21:26，v1.2.0 已更新到 Steam 创意工坊（公开））
 
